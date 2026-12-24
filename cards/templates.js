@@ -257,8 +257,10 @@
       case 'frame':
         return shell(c, pad('<div style="border:2px solid ' + esc(A) + ';outline:1px solid ' + esc(A) +
           ';outline-offset:6px;padding:28px 22px">' +
-          photoHtml(c, 'width:170px;height:205px;border-radius:18px;margin:0 auto 14px;') +
-          (logoHtml(c,'width:150px;height:150px;border-radius:50%;margin:0 auto 16px;object-fit:cover;')||'') +
+          '<div style="position:relative;margin-bottom:38px">' +
+          photoHtml(c, 'width:100%;height:270px;border-radius:18px;margin:0;') +
+          (logoHtml(c,'position:absolute;right:14px;bottom:-30px;width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid '+esc(A)+';background:#fff;')||'') +
+          '</div>' +
           nameBlock(c, 'center') + iconRow(c) + linkPills(c) + buttons(c) + '</div>'));
       case 'panel':
         return shell(c, photoHtml(c, 'width:100%;height:300px;') +
