@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery — Website admin</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="admin.css?v=33">
+</head>
+<body>
+<main>
+  <p><a href="index.html">← All admin cards</a></p>
+  <h1>Gallery</h1>
+  <p class="help">Here you can edit everything that shows up on the Gallery page. Videos only, pulled automatically from YouTube — there is nothing to type per video.</p>
+
+  <label for="f-heading">Page heading</label>
+  <input type="text" id="f-heading" data-bind="gallery.heading" placeholder="The big title at the top of the page">
+  <p class="field-help">The big title visitors see first on this page.</p>
+  <label for="f-intro">Sentence under the heading</label>
+  <textarea id="f-intro" data-bind="gallery.intro" rows="2" placeholder="One or two sentences introducing the videos"></textarea>
+  <p class="field-help">A short introduction under the heading. Leave empty to show nothing.</p>
+  <label for="f-headingSize">Heading size</label>
+  <select id="f-headingSize" data-bind="gallery.headingSize">
+    <option value="1.8rem">Small</option><option value="2.2rem">Medium</option>
+    <option value="2.6rem">Large</option><option value="3.2rem">Extra large</option>
+  </select>
+  <p class="field-help">How big the page heading is. Preview to see it.</p>
+  <label for="f-headingColour">Heading colour</label>
+  <input type="color" id="f-headingColour" data-bind="gallery.headingColour">
+  <p class="field-help">The colour of the page heading.</p>
+  <label for="f-textColour">Words colour</label>
+  <input type="color" id="f-textColour" data-bind="gallery.textColour">
+  <p class="field-help">The colour of the other words on this page.</p>
+  <label for="f-font">Words font</label>
+  <input type="text" id="f-font" data-bind="gallery.font" placeholder="For example: Georgia, serif">
+  <p class="field-help">The font for everything on this page.</p>
+  <label for="f-channel">YouTube channel</label>
+  <input type="text" id="f-channel" data-bind="gallery.youtubeChannelId"
+    placeholder="Your channel ID (starts with UC) or handle (starts with @)">
+  <p class="field-help">Videos are pulled automatically from this channel — upload a video
+  to YouTube and it appears on the Gallery page by itself, with no typing here. Video titles
+  come from YouTube and cannot be edited here; put your business name inside the video itself
+  before uploading if you want it to show.</p>
+
+  <label for="f-apiKey">YouTube API key</label>
+  <input type="text" id="f-apiKey" data-bind="gallery.youtubeApiKey"
+    placeholder="Paste your own YouTube API key">
+  <p class="field-help">This key lets the website ask YouTube for your videos. It is yours:
+  you can change it here any time, and it is never built into the website code. In Google
+  Cloud, restrict the key to your website address and to the YouTube Data API only, so
+  nobody else can use it. Leave both boxes empty and the Gallery page shows the message
+  below instead of videos.</p>
+
+  <label for="f-emptyMessage">Message when no videos are connected yet</label>
+  <input type="text" id="f-emptyMessage" data-bind="gallery.emptyMessage"
+    placeholder="Shown while the channel or key is empty">
+  <p class="field-help">Visitors see this friendly message instead of an error.</p>
+
+  <label for="f-loadingMessage">Message while videos load</label>
+  <input type="text" id="f-loadingMessage" data-bind="gallery.loadingMessage"
+    placeholder="For example: Loading videos…">
+  <p class="field-help">Shown for a moment while the page asks YouTube for your videos.</p>
+
+  <label for="f-errorMessage">Message if videos cannot load</label>
+  <input type="text" id="f-errorMessage" data-bind="gallery.errorMessage"
+    placeholder="Shown if YouTube does not answer">
+  <p class="field-help">Visitors see this if something goes wrong, never a technical error.</p>
+
+  <p id="status" role="status"></p>
+</main>
+<div class="actions">
+  <button class="secondary" id="previewButton" type="button">Preview</button>
+  <button class="primary" id="saveButton" type="button">Save</button>
+</div>
+<script src="core.js?v=33"></script>
+<script>
+'use strict';
+
+var data = null;
+function esc(v) { return AdminCore.esc(v); }
+function getPath(obj, path) {
+  return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, obj);
+}
+function setPath(obj, path, value) {
+  var keys = path.split('.'), last = keys.pop();
+  var target = keys.reduce(function (o, k) { return o[k] = o[k] || {}; }, obj);
+  target[last] = value;
+}
+function status(msg, isError) { AdminCore.status(document.getElementById('status'), msg, isError); }
+function fillBound() {
+  document.querySelectorAll('[data-bind]').forEach(function (el) {
+    var value = getPath(data, el.getAttribute('data-bind'));
+    if (value != null) el.value = value;
+  });
+}
+function collectBound() {
+  var draft = JSON.parse(JSON.stringify(data));
+  document.querySelectorAll('[data-bind]').forEach(function (el) {
+    setPath(draft, el.getAttribute('data-bind'), el.value);
+  });
+  return draft;
+}
+function wireSave(section, pageFile, label) {
+  document.getElementById('previewButton').addEventListener('click', function () {
+    if (data) AdminCore.preview(collect(true), pageFile);
+  });
+  document.getElementById('saveButton').addEventListener('click', function () {
+    if (!data) return;
+    var draft = collect(false);
+    status('Saving…', false);
+    var values = {}; values[section] = draft[section]; values.pages = draft.pages;
+    AdminCore.saveSlice(draft, [section, 'pages'], values, 'Update ' + label + ' from admin')
+      .then(function (merged) {
+        data = merged; fill();
+        status('Saved. Your ' + label + ' page now uses these settings.', false);
+      })
+      .catch(function (err) { status('Save failed: ' + err.message, true); });
+  });
+}
+if (!AdminCore.isUnlocked()) location.href = 'index.html';
+AdminCore.loadData().then(function (loaded) { data = loaded; fill(); })
+  .catch(function (err) { status(err.message, true); });
+
+function collect() { return collectBound(); }
+function fill() { fillBound(); AdminCore.mountPageVisibility(data, 'gallery'); }
+wireSave('gallery', 'gallery.html', 'Gallery');
+
+</script>
+</body>
+</html>

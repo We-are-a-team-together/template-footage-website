@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects — Website admin</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="admin.css?v=33">
+</head>
+<body>
+<main>
+  <p><a href="index.html">← All admin cards</a></p>
+  <h1>Projects</h1>
+  <p class="help">Here you can edit everything that shows up on the Projects page: the heading, and each project's title, story and photos. Photos only — no videos here; videos live on the Gallery page. Visitors see one photo at a time and swipe left and right to see the rest.</p>
+
+  <label for="f-heading">Page heading</label>
+  <input type="text" id="f-heading" data-bind="projects.heading" placeholder="The big title at the top of the page">
+  <p class="field-help">The big title visitors see first on this page.</p>
+  <label for="f-intro">Sentence under the heading</label>
+  <textarea id="f-intro" data-bind="projects.intro" rows="2" placeholder="One or two sentences introducing your projects"></textarea>
+  <p class="field-help">A short introduction under the heading. Leave empty to show nothing.</p>
+  <label for="f-headingSize">Heading size</label>
+  <select id="f-headingSize" data-bind="projects.headingSize">
+    <option value="1.8rem">Small</option><option value="2.2rem">Medium</option>
+    <option value="2.6rem">Large</option><option value="3.2rem">Extra large</option>
+  </select>
+  <p class="field-help">How big the page heading is. Preview to see it.</p>
+  <label for="f-headingColour">Heading colour</label>
+  <input type="color" id="f-headingColour" data-bind="projects.headingColour">
+  <p class="field-help">The colour of the page heading.</p>
+  <label for="f-textColour">Words colour</label>
+  <input type="color" id="f-textColour" data-bind="projects.textColour">
+  <p class="field-help">The colour of the other words on this page.</p>
+  <label for="f-font">Words font</label>
+  <input type="text" id="f-font" data-bind="projects.font" placeholder="For example: Georgia, serif">
+  <p class="field-help">The font for everything on this page.</p>
+  <label for="f-emptyMessage">Message when there are no projects yet</label>
+  <input type="text" id="f-emptyMessage" data-bind="projects.emptyMessage"
+    placeholder="Shown only while the page has no projects">
+  <p class="field-help">Visitors see this instead of a blank page if you delete every project.</p>
+  <label for="f-photoPlaceholder">Words shown where a project has no photos yet</label>
+  <input type="text" id="f-photoPlaceholder" data-bind="projects.photoPlaceholder"
+    placeholder="For example: Photos coming soon">
+  <p class="field-help">Shown in the photo area until you add photos to that project.</p>
+
+  <h2 style="margin-top:32px">Your projects</h2>
+  <p class="help">Projects show on the website in the order listed here. Use
+  Move up / Move down to change the order. There is no date box — if timing
+  matters, put it inside the story.</p>
+  <div id="entries"></div>
+  <button class="secondary add-button" id="addButton" type="button">Add a project</button>
+
+  <p id="status" role="status"></p>
+</main>
+<div class="actions">
+  <button class="secondary" id="previewButton" type="button">Preview</button>
+  <button class="primary" id="saveButton" type="button">Save</button>
+</div>
+<script src="core.js?v=33"></script>
+<script>
+'use strict';
+
+var data = null;
+function esc(v) { return AdminCore.esc(v); }
+function getPath(obj, path) {
+  return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, obj);
+}
+function setPath(obj, path, value) {
+  var keys = path.split('.'), last = keys.pop();
+  var target = keys.reduce(function (o, k) { return o[k] = o[k] || {}; }, obj);
+  target[last] = value;
+}
+function status(msg, isError) { AdminCore.status(document.getElementById('status'), msg, isError); }
+function fillBound() {
+  document.querySelectorAll('[data-bind]').forEach(function (el) {
+    var value = getPath(data, el.getAttribute('data-bind'));
+    if (value != null) el.value = value;
+  });
+}
+function collectBound() {
+  var draft = JSON.parse(JSON.stringify(data));
+  document.querySelectorAll('[data-bind]').forEach(function (el) {
+    setPath(draft, el.getAttribute('data-bind'), el.value);
+  });
+  return draft;
+}
+function wireSave(section, pageFile, label) {
+  document.getElementById('previewButton').addEventListener('click', function () {
+    if (data) AdminCore.preview(collect(true), pageFile);
+  });
+  document.getElementById('saveButton').addEventListener('click', function () {
+    if (!data) return;
+    var draft = collect(false);
+    status('Saving…', false);
+    var values = {}; values[section] = draft[section]; values.pages = draft.pages;
+    AdminCore.saveSlice(draft, [section, 'pages'], values, 'Update ' + label + ' from admin')
+      .then(function (merged) {
+        data = merged; fill();
+        status('Saved. Your ' + label + ' page now uses these settings.', false);
+      })
+      .catch(function (err) { status('Save failed: ' + err.message, true); });
+  });
+}
+if (!AdminCore.isUnlocked()) location.href = 'index.html';
+AdminCore.loadData().then(function (loaded) { data = loaded; fill(); })
+  .catch(function (err) { status(err.message, true); });
+
+var items = [];
+var photoPreviewUrls = {}; /* repo path -> just-picked photo, for Preview */
+function renderEntries() {
+  document.getElementById('entries').innerHTML = items.map(function (item, i) {
+    var photos = (item.photos || []).map(function (src, j) {
+      var shown = photoPreviewUrls[src] || ('../' + src);
+      return '<div class="photo-row"><img src="' + esc(shown) + '" alt="">' +
+        '<button type="button" class="secondary" data-act="replace" data-i="' + i + '" data-j="' + j + '">Replace photo</button>' +
+        '<button type="button" class="secondary" data-act="remove-photo" data-i="' + i + '" data-j="' + j + '">Erase photo</button></div>';
+    }).join('');
+    return '<section class="entry">' +
+      '<div class="entry-head"><h2>Project ' + (i + 1) + '</h2>' +
+      '<button type="button" class="secondary" data-act="up" data-i="' + i + '">Move up</button>' +
+      '<button type="button" class="secondary" data-act="down" data-i="' + i + '">Move down</button>' +
+      '<button type="button" class="secondary" data-act="delete" data-i="' + i + '">Delete project</button></div>' +
+      '<label>Project title</label>' +
+      '<input type="text" data-field="title" data-i="' + i + '" value="' + esc(item.title || '') + '" placeholder="The name of this project">' +
+      '<p class="field-help">Shown above the story, under the photos.</p>' +
+      '<label>Project story</label>' +
+      '<textarea rows="6" data-field="story" data-i="' + i + '" placeholder="The full story: before, during, and the finished result">' + esc(item.story || '') + '</textarea>' +
+      '<p class="field-help">From pre-construction to completion: how the finish was envisioned and how the work was done. Timing goes in here if you want it.</p>' +
+      '<label>Photos</label>' + photos +
+      '<div class="photo-row"><button type="button" class="secondary" data-act="add-photo" data-i="' + i + '">Add a photo</button></div>' +
+      '<p class="field-help">Photos are saved as files in your website. Replacing or erasing a photo deletes the old file, so old photos do not pile up. Uploads go live straight away, even before you press Save.</p>' +
+      '</section>';
+  }).join('');
+}
+function syncFromInputs() {
+  document.querySelectorAll('[data-field]').forEach(function (el) {
+    items[Number(el.getAttribute('data-i'))][el.getAttribute('data-field')] = el.value;
+  });
+}
+function pickPhoto(callback) {
+  var input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/*';
+  input.addEventListener('change', function () {
+    if (input.files && input.files[0]) callback(input.files[0]);
+  });
+  input.click();
+}
+function collect(forPreview) {
+  syncFromInputs();
+  var draft = collectBound();
+  draft.projects.items = JSON.parse(JSON.stringify(items));
+  if (forPreview) {
+    draft.projects.items.forEach(function (item) {
+      item.photos = (item.photos || []).map(function (src) { return photoPreviewUrls[src] || src; });
+    });
+  }
+  return draft;
+}
+function fill() {
+  fillBound();
+  AdminCore.mountPageVisibility(data, 'projects');
+  items = JSON.parse(JSON.stringify((data.projects && data.projects.items) || []));
+  renderEntries();
+}
+document.getElementById('entries').addEventListener('input', syncFromInputs);
+document.getElementById('entries').addEventListener('click', function (event) {
+  var btn = event.target.closest('[data-act]');
+  if (!btn) return;
+  syncFromInputs();
+  var i = Number(btn.getAttribute('data-i')), j = Number(btn.getAttribute('data-j'));
+  var act = btn.getAttribute('data-act');
+  if (act === 'up' && i > 0) { items.splice(i - 1, 0, items.splice(i, 1)[0]); renderEntries(); }
+  if (act === 'down' && i < items.length - 1) { items.splice(i + 1, 0, items.splice(i, 1)[0]); renderEntries(); }
+  if (act === 'delete') {
+    if (!confirm('Delete this project and erase its photo files? This cannot be undone.')) return;
+    var photos = (items[i].photos || []).slice();
+    items.splice(i, 1); renderEntries();
+    photos.forEach(function (src) {
+      if (src.indexOf('assets/uploads/') === 0) {
+        AdminCore.deleteFile(data, src).catch(function (err) {
+          status('Project removed, but a photo file could not be erased: ' + err.message, true);
+        });
+      }
+    });
+    status('Project deleted. Press Save to publish the change.', false);
+  }
+  if (act === 'add-photo' || act === 'replace') {
+    pickPhoto(function (file) {
+      status('Uploading photo…', false);
+      var oldPath = act === 'replace' ? items[i].photos[j] : '';
+      AdminCore.uploadImage(data, file, oldPath).then(function (path) {
+        photoPreviewUrls[path] = URL.createObjectURL(file);
+        if (act === 'replace') items[i].photos[j] = path;
+        else { items[i].photos = items[i].photos || []; items[i].photos.push(path); }
+        renderEntries();
+        status('Photo uploaded. Press Save to publish it on the page.', false);
+      }).catch(function (err) { status('Upload failed: ' + err.message, true); });
+    });
+  }
+  if (act === 'remove-photo') {
+    var src = items[i].photos[j];
+    items[i].photos.splice(j, 1); renderEntries();
+    if (src.indexOf('assets/uploads/') === 0) {
+      AdminCore.deleteFile(data, src).then(function () {
+        status('Photo erased. Press Save to publish the change.', false);
+      }).catch(function (err) {
+        status('Photo removed from the page, but its file could not be erased: ' + err.message, true);
+      });
+    } else { status('Photo removed. Press Save to publish the change.', false); }
+  }
+});
+document.getElementById('addButton').addEventListener('click', function () {
+  syncFromInputs();
+  items.push({ title: '', story: '', photos: [] });
+  renderEntries();
+});
+wireSave('projects', 'projects.html', 'Projects');
+
+</script>
+</body>
+</html>

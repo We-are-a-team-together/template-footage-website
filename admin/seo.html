@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO — being found on Google — Website admin</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="admin.css?v=33">
+</head>
+<body>
+<main>
+  <p><a href="index.html">← All admin cards</a></p>
+  <h1>SEO — being found on Google</h1>
+  <p class="help">Here you set what Google shows for every page: its title and
+  description in search results, and the picture shown when someone shares the
+  page on WhatsApp or Facebook. The playful menu names stay for humans — here
+  you give Google the proper words (Contact, Services, About, Terms), so
+  searchers still find you. There is no keywords box: Google ignores it.</p>
+  <p class="help">This card is also the one place where you rename a page in
+  the menu or hide a page altogether — one door per setting, so the menu,
+  Google wording and sitemap can never disagree. Hiding a page also removes
+  its menu entry, its homepage button if it has one, and its sitemap line.
+  The homepage cannot be hidden. Hidden pages stay listed here, marked
+  hidden, so you can always bring them back.</p>
+
+  <label for="f-domain">Your website address (domain)</label>
+  <input type="text" id="f-domain" data-bind="seo.siteDomain"
+    placeholder="For example: https://www.yourbusiness.co.uk">
+  <p class="field-help">This is the address visitors type to reach your
+  website. The sitemap button below uses it to write the full address of
+  every visible page for Google.</p>
+
+  <div id="pages"></div>
+
+  <h2 style="margin-top:32px">Sitemap for Google</h2>
+  <p class="help">A sitemap is a list of your pages that Google reads to find
+  everything on your website. This button builds it by itself from the pages
+  above — visible pages only, hidden pages left out — saves your SEO settings,
+  and puts the finished <strong>sitemap.xml</strong> file into your website.
+  Press it again whenever you rename, hide or unhide a page.</p>
+  <button class="primary" id="sitemapButton" type="button">Create SEO Sitemap</button>
+  <label for="sitemapPreview">What the sitemap will contain</label>
+  <textarea id="sitemapPreview" rows="8" readonly
+    placeholder="Press Create SEO Sitemap and the finished list of page addresses will show here"></textarea>
+  <p class="field-help">This shows the exact list Google will read. If it says
+  to type your website address first, fill in the domain box at the top.</p>
+
+  <p id="status" role="status"></p>
+</main>
+<div class="actions">
+  <button class="secondary" id="previewButton" type="button">Preview</button>
+  <button class="primary" id="saveButton" type="button">Save</button>
+</div>
+<script src="core.js?v=33"></script>
+<script>
+'use strict';
+var data = null;
+var imagePreviewUrls = {}; /* repo path -> just-picked picture, for Preview */
+function esc(v) { return AdminCore.esc(v); }
+function status(msg, isError) { AdminCore.status(document.getElementById('status'), msg, isError); }
+
+function renderPages() {
+  document.getElementById('pages').innerHTML = (data.pages || []).map(function (page, i) {
+    var seo = page.seo || {};
+    var lines = page.labelLines || [];
+    var hidden = page.visible === false;
+    var picture = seo.sharePicture || '';
+    var shown = picture ? (imagePreviewUrls[picture] || ('../' + picture)) : '';
+    return '<section class="entry">' +
+      '<div class="entry-head"><h2>' + esc(page.label || page.id) +
+      (hidden ? ' (hidden)' : '') + '</h2></div>' +
+      '<p class="field-help">Page file: ' + esc(page.file) + '</p>' +
+
+      '<label>Menu name</label>' +
+      '<input type="text" data-page-field="label" data-i="' + i + '" value="' + esc(lines[0] || page.label || '') +
+      '" placeholder="The name visitors see in the menu">' +
+      '<p class="field-help">This is the name visitors see in the website menu. ' +
+      'Playful names are fine here — Google reads the title box below instead.</p>' +
+      '<label>Menu name, second line (optional)</label>' +
+      '<input type="text" data-page-field="labelLine2" data-i="' + i + '" value="' + esc(lines[1] || '') +
+      '" placeholder="Only if the menu name should stack on two lines">' +
+      '<p class="field-help">Leave empty for a one-line menu name. The legal page uses ' +
+      'two lines: “Just boring” over “small print”.</p>' +
+
+      (page.id === 'home'
+        ? '<p class="field-help">The homepage always shows — it cannot be hidden.</p>'
+        : '<label><input type="checkbox" data-page-field="visible" data-i="' + i + '"' +
+          (hidden ? '' : ' checked') + '> Show this page on the website</label>' +
+          '<p class="field-help">Untick to hide the page, its menu entry and its ' +
+          'homepage button. It stays here so you can bring it back any time.</p>') +
+
+      '<label>Google title</label>' +
+      '<input type="text" data-seo-field="title" data-i="' + i + '" value="' + esc(seo.title || '') +
+      '" placeholder="This is the title Google will see for this page">' +
+      '<p class="field-help">This is the title Google will see for this page — the ' +
+      'blue line in search results. Use the proper words here (Contact, Services, ' +
+      'About, Terms) even if the menu name is playful.</p>' +
+
+      '<label>Google description</label>' +
+      '<textarea rows="3" data-seo-field="description" data-i="' + i +
+      '" placeholder="This is the description Google will see for this page">' +
+      esc(seo.description || '') + '</textarea>' +
+      '<p class="field-help">This is the description Google will see for this page — ' +
+      'the grey words under the title in search results. One or two honest sentences.</p>' +
+
+      '<label>Share picture (optional)</label>' +
+      (picture
+        ? '<div class="photo-row"><img src="' + esc(shown) + '" alt="">' +
+          '<button type="button" class="secondary" data-act="replace-picture" data-i="' + i + '">Replace</button>' +
+          '<button type="button" class="secondary" data-act="erase-picture" data-i="' + i + '">Erase</button></div>'
+        : '<div class="photo-row"><button type="button" class="secondary" data-act="add-picture" data-i="' + i + '">Add a share picture</button></div>') +
+      '<p class="field-help">This is the picture shown when someone shares this page on ' +
+      'WhatsApp or Facebook. It is saved as a file in your website, never turned into ' +
+      'code; replacing or erasing deletes the old file. Uploads go live straight away, ' +
+      'even before you press Save. No picture means the share shows words only.</p>' +
+      '</section>';
+  }).join('');
+}
+function fill() {
+  document.getElementById('f-domain').value = (data.seo && data.seo.siteDomain) || '';
+  renderPages();
+  refreshSitemapPreview();
+}
+function collect(forPreview) {
+  var draft = JSON.parse(JSON.stringify(data));
+  draft.seo = draft.seo || {};
+  draft.seo.siteDomain = document.getElementById('f-domain').value.trim();
+  document.querySelectorAll('[data-page-field]').forEach(function (el) {
+    var page = draft.pages[Number(el.getAttribute('data-i'))];
+    var field = el.getAttribute('data-page-field');
+    if (field === 'visible') page.visible = el.checked;
+  });
+  document.querySelectorAll('[data-i][data-page-field="label"]').forEach(function (el) {
+    var i = Number(el.getAttribute('data-i'));
+    var page = draft.pages[i];
+    var line2El = document.querySelector('[data-page-field="labelLine2"][data-i="' + i + '"]');
+    var line1 = el.value.trim(), line2 = line2El ? line2El.value.trim() : '';
+    if (line2) {
+      page.labelLines = [line1, line2];
+      page.label = (line1 + ' ' + line2).trim();
+    } else {
+      delete page.labelLines;
+      page.label = line1;
+    }
+  });
+  document.querySelectorAll('[data-seo-field]').forEach(function (el) {
+    var page = draft.pages[Number(el.getAttribute('data-i'))];
+    page.seo = page.seo || {};
+    page.seo[el.getAttribute('data-seo-field')] = el.value;
+  });
+  if (forPreview) {
+    draft.pages.forEach(function (page) {
+      if (page.seo && page.seo.sharePicture) {
+        page.seo.sharePicture = imagePreviewUrls[page.seo.sharePicture] || page.seo.sharePicture;
+      }
+    });
+  }
+  return draft;
+}
+function refreshSitemapPreview() {
+  var box = document.getElementById('sitemapPreview');
+  if (!data) return;
+  try { box.value = AdminCore.buildSitemap(collect(false)); }
+  catch (err) { box.value = err.message; }
+}
+function saveDraft(draft) {
+  return AdminCore.saveSlice(draft, ['pages', 'seo'],
+    { pages: draft.pages, seo: draft.seo }, 'Update SEO, page names and visibility from admin');
+}
+function pickImage(callback) {
+  var input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/*';
+  input.addEventListener('change', function () {
+    if (input.files && input.files[0]) callback(input.files[0]);
+  });
+  input.click();
+}
+document.getElementById('pages').addEventListener('input', refreshSitemapPreview);
+document.getElementById('f-domain').addEventListener('input', refreshSitemapPreview);
+document.getElementById('pages').addEventListener('click', function (event) {
+  var btn = event.target.closest('[data-act]');
+  if (!btn) return;
+  var i = Number(btn.getAttribute('data-i'));
+  var act = btn.getAttribute('data-act');
+  var page = data.pages[i];
+  page.seo = page.seo || {};
+  if (act === 'erase-picture') {
+    var src = page.seo.sharePicture || '';
+    page.seo.sharePicture = '';
+    /* Keep other unsaved typing: re-render from the collected draft. */
+    data = collect(false); data.pages[i].seo.sharePicture = '';
+    renderPages(); refreshSitemapPreview();
+    if (src.indexOf('assets/uploads/') === 0) {
+      AdminCore.deleteFile(data, src).then(function () {
+        status('Share picture erased. Press Save to publish the change.', false);
+      }).catch(function (err) {
+        status('Picture removed, but its file could not be erased: ' + err.message, true);
+      });
+    } else { status('Share picture removed. Press Save to publish the change.', false); }
+    return;
+  }
+  pickImage(function (file) {
+    status('Uploading share picture…', false);
+    var oldPath = act === 'replace-picture' ? (page.seo.sharePicture || '') : '';
+    AdminCore.uploadImage(data, file, oldPath).then(function (path) {
+      imagePreviewUrls[path] = URL.createObjectURL(file);
+      data = collect(false);
+      data.pages[i].seo = data.pages[i].seo || {};
+      data.pages[i].seo.sharePicture = path;
+      renderPages(); refreshSitemapPreview();
+      status('Share picture uploaded. Press Save to publish it.', false);
+    }).catch(function (err) { status('Upload failed: ' + err.message, true); });
+  });
+});
+document.getElementById('previewButton').addEventListener('click', function () {
+  if (data) AdminCore.preview(collect(true), 'index.html');
+});
+document.getElementById('saveButton').addEventListener('click', function () {
+  if (!data) return;
+  status('Saving…', false);
+  saveDraft(collect(false)).then(function (merged) {
+    data = merged; fill();
+    status('Saved. Google wording, menu names and page visibility now use these settings.', false);
+  }).catch(function (err) { status('Save failed: ' + err.message, true); });
+});
+document.getElementById('sitemapButton').addEventListener('click', function () {
+  if (!data) return;
+  var draft = collect(false);
+  var xml;
+  try { xml = AdminCore.buildSitemap(draft); }
+  catch (err) { status(err.message, true); return; }
+  status('Saving SEO settings, then creating sitemap.xml…', false);
+  saveDraft(draft).then(function (merged) {
+    data = merged;
+    return AdminCore.saveSitemap(data);
+  }).then(function () {
+    fill();
+    document.getElementById('sitemapPreview').value = xml;
+    status('Sitemap created: sitemap.xml is now in your website, listing visible pages only.', false);
+  }).catch(function (err) { status('Sitemap failed: ' + err.message, true); });
+});
+if (!AdminCore.isUnlocked()) location.href = 'index.html';
+AdminCore.loadData().then(function (loaded) { data = loaded; fill(); })
+  .catch(function (err) { status(err.message, true); });
+</script>
+</body>
+</html>

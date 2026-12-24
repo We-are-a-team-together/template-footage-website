@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website admin</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="admin.css?v=33">
+</head>
+<body>
+<main>
+  <section id="lockBox" class="lock-box">
+    <h1>Website admin</h1>
+    <p class="help">Paste your admin token to unlock. The token is your key to
+    this website only. It is never written into the website code, and it is
+    forgotten when you close this tab.</p>
+    <label for="tokenInput">Admin token</label>
+    <input type="password" id="tokenInput" autocomplete="off"
+      placeholder="Paste the token your website builder gave you">
+    <p class="field-help">This is the key that lets this page save your changes.</p>
+    <p id="status" role="status"></p>
+    <button class="primary" id="unlockButton" type="button">Unlock</button>
+  </section>
+
+  <section id="homeBox" hidden>
+    <h1 id="greeting">Hello</h1>
+    <p class="help">Choose what you want to work on. Each card opens only
+    that one job — nothing else changes.</p>
+    <div class="cards" id="cards"></div>
+    <p id="statusHome" role="status"></p>
+    <button class="secondary" id="lockButton" type="button">Lock admin</button>
+  </section>
+</main>
+<script src="core.js?v=33"></script>
+<script>
+'use strict';
+var CARDS = [
+  ['business-details.html', 'Business Details', 'Your business name, logo, colours and contact details. These show on every page.'],
+  ['homepage.html', 'Home Landing Page', 'Here you can edit everything that shows up within the landing page.'],
+  ['projects.html', 'Projects', 'Your project photos and the story of each project.'],
+  ['just-feedback.html', 'Just Feedback', 'Words from happy customers, with their business logo if you have one.'],
+  ['gallery.html', 'Gallery', 'Your videos, pulled in automatically from YouTube.'],
+  ['get-in-touch.html', 'Get in Touch', 'How people contact you about a project, or about working with you.'],
+  ['our-craft.html', 'Our Craft', 'What your business does — your services.'],
+  ['behind-the-tools.html', 'Behind the Tools', 'Who you are and how you work.'],
+  ['accreditations.html', 'Accreditations', 'Your certificates and accreditations. Hide this page if you have none to show.'],
+  ['legal.html', 'Just boring small print', 'Your terms and privacy wording. Boring, but it has to be right.'],
+  ['questions.html', 'Questions People Ask', 'Answers to the questions customers always ask.'],
+  ['areas.html', 'Areas We Cover', 'The towns and postcodes you work in.'],
+  ['seo.html', 'SEO — being found on Google', 'The title and description Google shows for every page, explained in plain English.'],
+  ['business-cards.html', 'Business Cards', 'Your digital business cards — the page people see when they tap your card.']
+];
+var data = null;
+function showHome() {
+  document.getElementById('lockBox').hidden = true;
+  document.getElementById('homeBox').hidden = false;
+  document.getElementById('greeting').textContent =
+    AdminCore.greeting() + (data && data.business && data.business.name
+      ? ', ' + data.business.name : '');
+  document.getElementById('cards').innerHTML = CARDS.map(function (c) {
+    return '<a class="card" href="' + AdminCore.esc(c[0]) + '"><h2>' +
+      AdminCore.esc(c[1]) + '</h2><p>' + AdminCore.esc(c[2]) + '</p></a>';
+  }).join('');
+}
+AdminCore.loadData().then(function (loaded) {
+  data = loaded;
+  if (AdminCore.isUnlocked()) showHome();
+}).catch(function (err) {
+  AdminCore.status(document.getElementById('status'), err.message, true);
+});
+document.getElementById('unlockButton').addEventListener('click', function () {
+  var statusEl = document.getElementById('status');
+  var candidate = document.getElementById('tokenInput').value.trim();
+  if (!candidate) {
+    AdminCore.status(statusEl, 'Paste your admin token first.', true);
+    return;
+  }
+  AdminCore.status(statusEl, 'Checking your token…', false);
+  AdminCore.unlock(candidate, data).then(function () {
+    document.getElementById('tokenInput').value = '';
+    showHome();
+  }).catch(function (err) {
+    AdminCore.status(statusEl, 'That token did not unlock: ' + err.message, true);
+  });
+});
+document.getElementById('lockButton').addEventListener('click', function () {
+  AdminCore.lock();
+  location.reload();
+});
+</script>
+</body>
+</html>

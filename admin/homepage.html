@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Landing Page — Website admin</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="admin.css?v=33">
+</head>
+<body>
+<main>
+  <p><a href="index.html">← All admin cards</a></p>
+  <h1>Home Landing Page</h1>
+  <p class="help">Here you can edit everything that shows up within the landing
+  page: the background video, the words over it, and the four buttons at the
+  bottom. Your logo and header colours live in Business Details, because they
+  are the same on every page.</p>
+
+  <label for="f-videoSource">Background video</label>
+  <select id="f-videoSource" data-bind="homepage.videoSource">
+    <option value="file">Uploaded video file (recommended, no YouTube buttons)</option>
+    <option value="youtube">YouTube link</option>
+  </select>
+  <p class="field-help">This video plays silently on a loop behind your words.
+  An uploaded file is recommended: it fills the screen cleanly with no
+  YouTube play buttons, title or branding. A YouTube link works too, but
+  YouTube can still show its own buttons, especially on iPhones.</p>
+
+  <div id="videoFileBox">
+    <label for="f-videoFile">Upload a video file (MP4 or WebM)</label>
+    <input type="file" id="f-videoFile" accept="video/mp4,video/webm,.mp4,.webm">
+    <p class="field-help">Best is a short, silent loop, landscape (wide) if you
+    can, and under about 15MB so the homepage loads fast on phones. Files
+    over 15MB get a warning; over 25MB cannot be uploaded this way at all.
+    Like pictures, the upload goes live straight away, before Save — then
+    press Save below to make the homepage use it. Replacing a video erases
+    the old file.</p>
+    <p class="field-help" id="currentVideoFile"></p>
+    <video id="videoPreview" muted loop playsinline controls
+      style="display:none;max-width:100%;border-radius:12px"></video>
+    <p><button class="secondary" id="eraseVideoButton" type="button"
+      style="display:none">Erase uploaded video</button></p>
+  </div>
+
+  <div id="videoUrlBox">
+    <label for="f-videoUrl">Background video link</label>
+    <input type="url" id="f-videoUrl" data-bind="homepage.videoUrl"
+      placeholder="Paste a YouTube link, or leave empty for a plain background">
+    <p class="field-help">Leave it empty and the homepage shows a plain
+    coloured background instead.</p>
+  </div>
+
+  <label for="f-eyebrow">Small line above the headline</label>
+  <input type="text" id="f-eyebrow" data-bind="homepage.overlay.eyebrow"
+    placeholder="A few words, like: Welcome to">
+  <p class="field-help">The small line visitors read first, over the video.</p>
+
+  <label for="f-headline">Big headline</label>
+  <input type="text" id="f-headline" data-bind="homepage.overlay.headline"
+    placeholder="The main words about your business">
+  <p class="field-help">The biggest words on the homepage. Say what you do, plainly.</p>
+
+  <label for="f-subtext">Sentence under the headline</label>
+  <textarea id="f-subtext" data-bind="homepage.overlay.subtext" rows="3"
+    placeholder="One or two sentences about what your business does and who it helps"></textarea>
+  <p class="field-help">Visitors read this while the video plays behind it.</p>
+
+  <label for="f-eyebrowSize">Small line size</label>
+  <select id="f-eyebrowSize" data-bind="homepage.overlay.eyebrowSizePx"><option value="10">10px</option><option value="11">11px</option><option value="12">12px</option><option value="13">13px</option><option value="14">14px</option><option value="15">15px</option><option value="16">16px</option><option value="17">17px</option><option value="18">18px</option><option value="19">19px</option><option value="20">20px</option><option value="21">21px</option><option value="22">22px</option><option value="23">23px</option><option value="24">24px</option><option value="25">25px</option><option value="26">26px</option><option value="27">27px</option><option value="28">28px</option></select>
+  <p class="field-help">Biggest size in pixels. On a narrow phone it shrinks by itself to stay on one line.</p>
+
+  <label for="f-size">Big headline size</label>
+  <select id="f-size" data-bind="homepage.overlay.headlineSizePx"><option value="20">20px</option><option value="22">22px</option><option value="24">24px</option><option value="26">26px</option><option value="28">28px</option><option value="30">30px</option><option value="32">32px</option><option value="34">34px</option><option value="36">36px</option><option value="38">38px</option><option value="40">40px</option><option value="42">42px</option><option value="44">44px</option><option value="46">46px</option><option value="48">48px</option><option value="50">50px</option><option value="52">52px</option><option value="54">54px</option><option value="56">56px</option><option value="58">58px</option><option value="60">60px</option><option value="62">62px</option><option value="64">64px</option><option value="66">66px</option><option value="68">68px</option><option value="70">70px</option><option value="72">72px</option></select>
+  <p class="field-help">Biggest size in pixels. On a narrow phone it shrinks by itself to stay on one line.</p>
+
+  <label for="f-subtextSize">Sentence size</label>
+  <select id="f-subtextSize" data-bind="homepage.overlay.subtextSizePx"><option value="12">12px</option><option value="13">13px</option><option value="14">14px</option><option value="15">15px</option><option value="16">16px</option><option value="17">17px</option><option value="18">18px</option><option value="19">19px</option><option value="20">20px</option><option value="21">21px</option><option value="22">22px</option><option value="23">23px</option><option value="24">24px</option><option value="25">25px</option><option value="26">26px</option><option value="27">27px</option><option value="28">28px</option></select>
+  <p class="field-help">Biggest size in pixels; phones cap it so it stays readable.</p>
+
+  <label for="f-buttonSize">Bottom buttons size</label>
+  <select id="f-buttonSize" data-bind="homepage.overlay.buttonSizePx"><option value="12">12px</option><option value="13">13px</option><option value="14">14px</option><option value="15">15px</option><option value="16">16px</option><option value="17">17px</option><option value="18">18px</option><option value="19">19px</option><option value="20">20px</option><option value="21">21px</option><option value="22">22px</option><option value="23">23px</option><option value="24">24px</option></select>
+  <p class="field-help">Biggest size in pixels for the bottom bar buttons.</p>
+
+  <label for="f-colour">Words colour</label>
+  <input type="color" id="f-colour" data-bind="homepage.overlay.colour">
+  <p class="field-help">Fallback colour for any line without its own colour below.</p>
+
+  <label for="f-eyebrowColour">Small line colour</label>
+  <input type="color" id="f-eyebrowColour" data-bind="homepage.overlay.eyebrowColour">
+  <p class="field-help">Colour of the small line above the headline.</p>
+
+  <label for="f-headlineColour">Big headline colour</label>
+  <input type="color" id="f-headlineColour" data-bind="homepage.overlay.headlineColour">
+  <p class="field-help">Colour of the biggest words. White usually reads best on video.</p>
+
+  <label for="f-subtextColour">Sentence colour</label>
+  <input type="color" id="f-subtextColour" data-bind="homepage.overlay.subtextColour">
+  <p class="field-help">Colour of the sentence under the headline.</p>
+
+  <label for="f-font">Words font</label>
+  <input type="text" id="f-font" data-bind="homepage.overlay.font"
+    placeholder="For example: Georgia, serif">
+  <p class="field-help">The font for the words over the video.</p>
+
+  <label for="f-position">Words position</label>
+  <select id="f-position" data-bind="homepage.overlay.position">
+    <option value="top">Closer to the header</option>
+    <option value="centre">Centre of the page</option>
+    <option value="bottom">Closer to the bottom buttons</option>
+  </select>
+  <p class="field-help">Where the words sit over the video. Owners differ — pick what looks right in Preview.</p>
+
+  <label>Four buttons at the bottom</label>
+  <p class="field-help">Choose which pages the big buttons open, or pick
+  “Hide this button” to have fewer than four buttons — three, two or even
+  one. Hidden pages never show as buttons.</p>
+  <div id="buttonChoices"></div>
+
+  <p id="status" role="status"></p>
+</main>
+<div class="actions">
+  <button class="secondary" id="previewButton" type="button">Preview</button>
+  <button class="primary" id="saveButton" type="button">Save</button>
+</div>
+<script src="core.js?v=33"></script>
+<script>
+'use strict';
+var data = null;
+function getPath(obj, path) {
+  return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, obj);
+}
+function setPath(obj, path, value) {
+  var keys = path.split('.'), last = keys.pop();
+  var target = keys.reduce(function (o, k) { return o[k] = o[k] || {}; }, obj);
+  target[last] = value;
+}
+function videoSource() {
+  var home = data.homepage || {};
+  return home.videoSource || (home.videoFile ? 'file' : 'youtube');
+}
+function showVideoBoxes() {
+  var source = document.getElementById('f-videoSource').value;
+  document.getElementById('videoFileBox').style.display =
+    source === 'file' ? '' : 'none';
+  document.getElementById('videoUrlBox').style.display =
+    source === 'file' ? 'none' : '';
+}
+function showCurrentVideo() {
+  var path = (data.homepage && data.homepage.videoFile) || '';
+  document.getElementById('currentVideoFile').textContent = path
+    ? 'Current uploaded video: ' + path
+    : 'No video file uploaded yet.';
+  document.getElementById('eraseVideoButton').style.display =
+    path ? '' : 'none';
+  var preview = document.getElementById('videoPreview');
+  if (path && !preview.dataset.localPreview) {
+    preview.src = '../' + path;
+    preview.style.display = 'block';
+  } else if (!path) {
+    preview.removeAttribute('src');
+    preview.style.display = 'none';
+  }
+}
+function fill() {
+  document.querySelectorAll('[data-bind]').forEach(function (el) {
+    var value = getPath(data, el.getAttribute('data-bind'));
+    if (value != null) el.value = value;
+  });
+  /* Fix 16 defaults (px maximums) when a site has not set them yet. */
+  var ov = (data.homepage && data.homepage.overlay) || {};
+  var legacy = { '1.8rem': '30', '2.2rem': '36', '2.6rem': '42', '3.2rem': '52' };
+  if (!ov.eyebrowSizePx) document.getElementById('f-eyebrowSize').value = '14';
+  if (!ov.headlineSizePx) document.getElementById('f-size').value = legacy[ov.size] || '42';
+  if (!ov.subtextSizePx) document.getElementById('f-subtextSize').value = '17';
+  if (!ov.buttonSizePx) document.getElementById('f-buttonSize').value = '16';
+  document.getElementById('f-videoSource').value = videoSource();
+  showVideoBoxes();
+  showCurrentVideo();
+  var choices = document.getElementById('buttonChoices');
+  var visible = (data.pages || []).filter(function (p) {
+    return p.visible !== false && p.id !== 'home';
+  });
+  choices.innerHTML = [0, 1, 2, 3].map(function (i) {
+    var current = data.homepage.buttons[i];
+    var options = visible.map(function (p) {
+      var selected = current === p.id ? ' selected' : '';
+      return '<option value="' + AdminCore.esc(p.id) + '"' + selected + '>' +
+        AdminCore.esc(p.label) + '</option>';
+    }).join('');
+    var hideSelected = (!current || current === 'hidden' ||
+      !visible.some(function (p) { return p.id === current; })) ? ' selected' : '';
+    options += '<option value="hidden"' + hideSelected + '>Hide this button</option>';
+    return '<label for="button-' + i + '">Button ' + (i + 1) + '</label>' +
+      '<select id="button-' + i + '">' + options + '</select>';
+  }).join('');
+}
+function collect() {
+  var draft = JSON.parse(JSON.stringify(data));
+  document.querySelectorAll('[data-bind]').forEach(function (el) {
+    setPath(draft, el.getAttribute('data-bind'), el.value);
+  });
+  draft.homepage.videoFile = (data.homepage && data.homepage.videoFile) || '';
+  draft.homepage.buttons = [0, 1, 2, 3].map(function (i) {
+    return document.getElementById('button-' + i).value;
+  });
+  return draft;
+}
+if (!AdminCore.isUnlocked()) location.href = 'index.html';
+AdminCore.loadData().then(function (loaded) { data = loaded; fill(); })
+  .catch(function (err) { AdminCore.status(document.getElementById('status'), err.message, true); });
+document.getElementById('f-videoSource').addEventListener('change', showVideoBoxes);
+document.getElementById('f-videoFile').addEventListener('change', function (event) {
+  var file = event.target.files[0];
+  if (!file || !data) return;
+  var statusEl = document.getElementById('status');
+  var mb = file.size / (1024 * 1024);
+  if (!/\.(mp4|webm)$/i.test(file.name)) {
+    AdminCore.status(statusEl, 'Please choose an MP4 or WebM video file.', true);
+    event.target.value = '';
+    return;
+  }
+  if (mb > 25) {
+    AdminCore.status(statusEl, 'That video is ' + mb.toFixed(1) +
+      'MB — over the 25MB limit for uploading this way. Please use a ' +
+      'shorter or more compressed clip, under about 15MB if you can.', true);
+    event.target.value = '';
+    return;
+  }
+  if (mb > 15 && !window.confirm('This video is ' + mb.toFixed(1) +
+      'MB. Bigger than about 15MB makes the homepage slow to load on ' +
+      'phones. Upload it anyway?')) {
+    event.target.value = '';
+    return;
+  }
+  /* Show the just-picked file straight away, before it finishes uploading. */
+  var preview = document.getElementById('videoPreview');
+  preview.dataset.localPreview = '1';
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = 'block';
+  AdminCore.status(statusEl, 'Uploading your video (' + mb.toFixed(1) +
+    'MB)… this can take a little while, please keep this page open.', false);
+  AdminCore.uploadVideo(collect(), file,
+    (data.homepage && data.homepage.videoFile) || '').then(function (path) {
+    data.homepage.videoFile = path;
+    data.homepage.videoSource = 'file';
+    document.getElementById('f-videoSource').value = 'file';
+    showVideoBoxes();
+    showCurrentVideo();
+    AdminCore.status(statusEl, 'Video uploaded. Press Save to publish it ' +
+      'as the homepage background.', false);
+  }).catch(function (err) {
+    AdminCore.status(statusEl, 'Video upload failed: ' + err.message, true);
+  });
+  event.target.value = '';
+});
+document.getElementById('eraseVideoButton').addEventListener('click', function () {
+  var path = (data.homepage && data.homepage.videoFile) || '';
+  if (!path) return;
+  if (!window.confirm('Erase the uploaded homepage video completely?')) return;
+  var statusEl = document.getElementById('status');
+  AdminCore.status(statusEl, 'Erasing your video…', false);
+  AdminCore.deleteFile(collect(), path).then(function () {
+    return 'erased';
+  }, function () {
+    return 'already gone';
+  }).then(function (how) {
+    data.homepage.videoFile = '';
+    var preview = document.getElementById('videoPreview');
+    delete preview.dataset.localPreview;
+    showCurrentVideo();
+    AdminCore.status(statusEl, 'Video ' + how +
+      '. Press Save to publish the change.', false);
+  });
+});
+document.getElementById('previewButton').addEventListener('click', function () {
+  if (data) AdminCore.preview(collect());
+});
+document.getElementById('saveButton').addEventListener('click', function () {
+  if (!data) return;
+  var statusEl = document.getElementById('status');
+  var draft = collect();
+  AdminCore.status(statusEl, 'Saving…', false);
+  AdminCore.saveSlice(draft, ['homepage'], { homepage: draft.homepage },
+    'Update Home Landing Page from admin')
+    .then(function (merged) {
+      data = merged; fill();
+      AdminCore.status(statusEl, 'Saved. Your homepage now uses these settings.', false);
+    })
+    .catch(function (err) {
+      AdminCore.status(statusEl, 'Save failed: ' + err.message, true);
+    });
+});
+</script>
+</body>
+</html>

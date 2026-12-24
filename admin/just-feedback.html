@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Just Feedback — Website admin</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="admin.css?v=33">
+</head>
+<body>
+<main>
+  <p><a href="index.html">← All admin cards</a></p>
+  <h1>Just Feedback</h1>
+  <p class="help">Here you can edit everything that shows up on the Just Feedback page. Literally just feedback — no project descriptions, photos or videos on this page.</p>
+
+  <label for="f-heading">Page heading</label>
+  <input type="text" id="f-heading" data-bind="feedback.heading" placeholder="The big title at the top of the page">
+  <p class="field-help">The big title visitors see first on this page.</p>
+  <label for="f-intro">Sentence under the heading</label>
+  <textarea id="f-intro" data-bind="feedback.intro" rows="2" placeholder="One or two sentences introducing the feedback"></textarea>
+  <p class="field-help">A short introduction under the heading. Leave empty to show nothing.</p>
+  <label for="f-headingSize">Heading size</label>
+  <select id="f-headingSize" data-bind="feedback.headingSize">
+    <option value="1.8rem">Small</option><option value="2.2rem">Medium</option>
+    <option value="2.6rem">Large</option><option value="3.2rem">Extra large</option>
+  </select>
+  <p class="field-help">How big the page heading is. Preview to see it.</p>
+  <label for="f-headingColour">Heading colour</label>
+  <input type="color" id="f-headingColour" data-bind="feedback.headingColour">
+  <p class="field-help">The colour of the page heading.</p>
+  <label for="f-textColour">Words colour</label>
+  <input type="color" id="f-textColour" data-bind="feedback.textColour">
+  <p class="field-help">The colour of the other words on this page.</p>
+  <label for="f-font">Words font</label>
+  <input type="text" id="f-font" data-bind="feedback.font" placeholder="For example: Georgia, serif">
+  <p class="field-help">The font for everything on this page.</p>
+  <label for="f-emptyMessage">Message when there is no feedback yet</label>
+  <input type="text" id="f-emptyMessage" data-bind="feedback.emptyMessage"
+    placeholder="Shown only while the page has no feedback">
+  <p class="field-help">Visitors see this instead of a blank page if you delete every entry.</p>
+
+  <h2 style="margin-top:32px">Feedback entries</h2>
+  <p class="help">Literally just feedback: the words, who said them, and their
+  business. Entries show in the order listed here. A business logo is optional
+  — with no logo, no blank box shows on the website.</p>
+  <div id="entries"></div>
+  <button class="secondary add-button" id="addButton" type="button">Add feedback</button>
+
+  <p id="status" role="status"></p>
+</main>
+<div class="actions">
+  <button class="secondary" id="previewButton" type="button">Preview</button>
+  <button class="primary" id="saveButton" type="button">Save</button>
+</div>
+<script src="core.js?v=33"></script>
+<script>
+'use strict';
+
+var data = null;
+function esc(v) { return AdminCore.esc(v); }
+function getPath(obj, path) {
+  return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, obj);
+}
+function setPath(obj, path, value) {
+  var keys = path.split('.'), last = keys.pop();
+  var target = keys.reduce(function (o, k) { return o[k] = o[k] || {}; }, obj);
+  target[last] = value;
+}
+function status(msg, isError) { AdminCore.status(document.getElementById('status'), msg, isError); }
+function fillBound() {
+  document.querySelectorAll('[data-bind]').forEach(function (el) {
+    var value = getPath(data, el.getAttribute('data-bind'));
+    if (value != null) el.value = value;
+  });
+}
+function collectBound() {
+  var draft = JSON.parse(JSON.stringify(data));
+  document.querySelectorAll('[data-bind]').forEach(function (el) {
+    setPath(draft, el.getAttribute('data-bind'), el.value);
+  });
+  return draft;
+}
+function wireSave(section, pageFile, label) {
+  document.getElementById('previewButton').addEventListener('click', function () {
+    if (data) AdminCore.preview(collect(true), pageFile);
+  });
+  document.getElementById('saveButton').addEventListener('click', function () {
+    if (!data) return;
+    var draft = collect(false);
+    status('Saving…', false);
+    var values = {}; values[section] = draft[section]; values.pages = draft.pages;
+    AdminCore.saveSlice(draft, [section, 'pages'], values, 'Update ' + label + ' from admin')
+      .then(function (merged) {
+        data = merged; fill();
+        status('Saved. Your ' + label + ' page now uses these settings.', false);
+      })
+      .catch(function (err) { status('Save failed: ' + err.message, true); });
+  });
+}
+if (!AdminCore.isUnlocked()) location.href = 'index.html';
+AdminCore.loadData().then(function (loaded) { data = loaded; fill(); })
+  .catch(function (err) { status(err.message, true); });
+
+var items = [];
+var logoPreviewUrls = {};
+function renderEntries() {
+  document.getElementById('entries').innerHTML = items.map(function (item, i) {
+    var logoRow = item.logo
+      ? '<div class="photo-row"><img src="' + esc(logoPreviewUrls[item.logo] || ('../' + item.logo)) + '" alt="">' +
+        '<button type="button" class="secondary" data-act="replace-logo" data-i="' + i + '">Replace logo</button>' +
+        '<button type="button" class="secondary" data-act="remove-logo" data-i="' + i + '">Erase logo</button></div>'
+      : '<div class="photo-row"><button type="button" class="secondary" data-act="add-logo" data-i="' + i + '">Add a business logo (optional)</button></div>';
+    return '<section class="entry">' +
+      '<div class="entry-head"><h2>Feedback ' + (i + 1) + '</h2>' +
+      '<button type="button" class="secondary" data-act="up" data-i="' + i + '">Move up</button>' +
+      '<button type="button" class="secondary" data-act="down" data-i="' + i + '">Move down</button>' +
+      '<button type="button" class="secondary" data-act="delete" data-i="' + i + '">Delete feedback</button></div>' +
+      '<label>The feedback words</label>' +
+      '<textarea rows="4" data-field="words" data-i="' + i + '" placeholder="What the customer said">' + esc(item.words || '') + '</textarea>' +
+      '<p class="field-help">Exactly what they said, in their words.</p>' +
+      '<label>Who said it</label>' +
+      '<input type="text" data-field="name" data-i="' + i + '" value="' + esc(item.name || '') + '" placeholder="Their name">' +
+      '<p class="field-help">The person who gave this feedback. Leave empty to show no name.</p>' +
+      '<label>Their business</label>' +
+      '<input type="text" data-field="business" data-i="' + i + '" value="' + esc(item.business || '') + '" placeholder="Their business name (optional)">' +
+      '<p class="field-help">Shown under their name. Leave empty to show nothing.</p>' +
+      '<label>Business logo (optional)</label>' + logoRow +
+      '<p class="field-help">Shown on top of the feedback. No logo means no blank space on the website. The logo is saved as a file in your website; replacing or erasing deletes the old file. Uploads go live straight away, even before you press Save.</p>' +
+      '</section>';
+  }).join('');
+}
+function syncFromInputs() {
+  document.querySelectorAll('[data-field]').forEach(function (el) {
+    items[Number(el.getAttribute('data-i'))][el.getAttribute('data-field')] = el.value;
+  });
+}
+function pickPhoto(callback) {
+  var input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/*';
+  input.addEventListener('change', function () {
+    if (input.files && input.files[0]) callback(input.files[0]);
+  });
+  input.click();
+}
+function collect(forPreview) {
+  syncFromInputs();
+  var draft = collectBound();
+  draft.feedback.items = JSON.parse(JSON.stringify(items));
+  if (forPreview) {
+    draft.feedback.items.forEach(function (item) {
+      if (item.logo && logoPreviewUrls[item.logo]) item.logo = logoPreviewUrls[item.logo];
+    });
+  }
+  return draft;
+}
+function fill() {
+  fillBound();
+  AdminCore.mountPageVisibility(data, 'just-feedback');
+  items = JSON.parse(JSON.stringify((data.feedback && data.feedback.items) || []));
+  renderEntries();
+}
+document.getElementById('entries').addEventListener('input', syncFromInputs);
+document.getElementById('entries').addEventListener('click', function (event) {
+  var btn = event.target.closest('[data-act]');
+  if (!btn) return;
+  syncFromInputs();
+  var i = Number(btn.getAttribute('data-i'));
+  var act = btn.getAttribute('data-act');
+  if (act === 'up' && i > 0) { items.splice(i - 1, 0, items.splice(i, 1)[0]); renderEntries(); }
+  if (act === 'down' && i < items.length - 1) { items.splice(i + 1, 0, items.splice(i, 1)[0]); renderEntries(); }
+  if (act === 'delete') {
+    if (!confirm('Delete this feedback entry? This cannot be undone.')) return;
+    var logo = items[i].logo;
+    items.splice(i, 1); renderEntries();
+    if (logo && logo.indexOf('assets/uploads/') === 0) {
+      AdminCore.deleteFile(data, logo).catch(function (err) {
+        status('Feedback removed, but its logo file could not be erased: ' + err.message, true);
+      });
+    }
+    status('Feedback deleted. Press Save to publish the change.', false);
+  }
+  if (act === 'add-logo' || act === 'replace-logo') {
+    pickPhoto(function (file) {
+      status('Uploading logo…', false);
+      AdminCore.uploadImage(data, file, items[i].logo || '').then(function (path) {
+        logoPreviewUrls[path] = URL.createObjectURL(file);
+        items[i].logo = path;
+        renderEntries();
+        status('Logo uploaded. Press Save to publish it on the page.', false);
+      }).catch(function (err) { status('Upload failed: ' + err.message, true); });
+    });
+  }
+  if (act === 'remove-logo') {
+    var src = items[i].logo;
+    items[i].logo = ''; renderEntries();
+    if (src && src.indexOf('assets/uploads/') === 0) {
+      AdminCore.deleteFile(data, src).then(function () {
+        status('Logo erased. Press Save to publish the change.', false);
+      }).catch(function (err) {
+        status('Logo removed from the page, but its file could not be erased: ' + err.message, true);
+      });
+    } else { status('Logo removed. Press Save to publish the change.', false); }
+  }
+});
+document.getElementById('addButton').addEventListener('click', function () {
+  syncFromInputs();
+  items.push({ words: '', name: '', business: '', logo: '' });
+  renderEntries();
+});
+wireSave('feedback', 'just-feedback.html', 'Just Feedback');
+
+</script>
+</body>
+</html>

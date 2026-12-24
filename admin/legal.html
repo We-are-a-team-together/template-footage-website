@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Just boring small print — Website admin</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="admin.css?v=33">
+</head>
+<body>
+<main>
+  <p><a href="index.html">← All admin cards</a></p>
+  <h1>Just boring small print</h1>
+  <p class="help">Here you can edit everything that shows up on the legal page. Only the menu label is playful — this page itself stays proper Terms of Service and Privacy Policy, and Google sees it as Terms and Privacy (set that wording on the SEO card).</p>
+<label for="f-heading">Page heading</label>
+<input type="text" id="f-heading" data-bind="legal.heading" placeholder="The big title at the top of the page">
+<p class="field-help">The big title visitors see first on this page.</p>
+<label for="f-intro">Sentence under the heading</label>
+<textarea id="f-intro" data-bind="legal.intro" rows="2" placeholder="One or two sentences introducing this page"></textarea>
+<p class="field-help">A short introduction under the heading. Leave empty to show nothing.</p>
+<label for="f-headingSize">Heading size</label>
+<select id="f-headingSize" data-bind="legal.headingSize"><option value="1.8rem">Small</option><option value="2.2rem">Medium</option><option value="2.6rem">Large</option><option value="3.2rem">Extra large</option></select>
+<p class="field-help">How big the page heading is. Preview to see it.</p>
+<label for="f-headingColour">Heading colour</label>
+<input type="color" id="f-headingColour" data-bind="legal.headingColour">
+<p class="field-help">The colour of the page heading.</p>
+<label for="f-textColour">Words colour</label>
+<input type="color" id="f-textColour" data-bind="legal.textColour">
+<p class="field-help">The colour of the other words on this page.</p>
+<label for="f-font">Words font</label>
+<input type="text" id="f-font" data-bind="legal.font" placeholder="For example: Georgia, serif">
+<p class="field-help">The font for everything on this page.</p>
+<label for="f-termsHeading">Terms heading</label>
+<input type="text" id="f-termsHeading" data-bind="legal.termsHeading" placeholder="For example: Terms of Service">
+<p class="field-help">The heading above your terms wording.</p>
+<label for="f-termsText">Terms of Service wording</label>
+<textarea id="f-termsText" data-bind="legal.termsText" rows="14" placeholder="Your terms, in plain paragraphs"></textarea>
+<p class="field-help">Leave a blank line between paragraphs. Paste in the terms your business already uses, or replace the example wording section by section.</p>
+<label for="f-privacyHeading">Privacy heading</label>
+<input type="text" id="f-privacyHeading" data-bind="legal.privacyHeading" placeholder="For example: Privacy Policy">
+<p class="field-help">The heading above your privacy wording.</p>
+<label for="f-privacyText">Privacy Policy wording</label>
+<textarea id="f-privacyText" data-bind="legal.privacyText" rows="14" placeholder="Your privacy wording, in plain paragraphs"></textarea>
+<p class="field-help">Leave a blank line between paragraphs. Say what details you collect, why, who you share them with, and how people can ask you to delete them.</p>
+  <p id="status" role="status"></p>
+</main>
+<div class="actions">
+  <button class="secondary" id="previewButton" type="button">Preview</button>
+  <button class="primary" id="saveButton" type="button">Save</button>
+</div>
+<script src="core.js?v=33"></script>
+<script>
+'use strict';
+var CONFIG = {
+  "section": "legal",
+  "pageFile": "legal.html",
+  "label": "legal",
+  "listKey": "",
+  "itemName": "",
+  "fields": [],
+  "imageField": "",
+  "newItem": {}
+};
+
+var data = null;
+function esc(v) { return AdminCore.esc(v); }
+function getPath(obj, path) {
+  return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, obj);
+}
+function setPath(obj, path, value) {
+  var keys = path.split('.'), last = keys.pop();
+  var target = keys.reduce(function (o, k) { return o[k] = o[k] || {}; }, obj);
+  target[last] = value;
+}
+function status(msg, isError) { AdminCore.status(document.getElementById('status'), msg, isError); }
+function fillBound() {
+  document.querySelectorAll('[data-bind]').forEach(function (el) {
+    var value = getPath(data, el.getAttribute('data-bind'));
+    if (value != null) el.value = value;
+  });
+}
+function collectBound() {
+  var draft = JSON.parse(JSON.stringify(data));
+  document.querySelectorAll('[data-bind]').forEach(function (el) {
+    setPath(draft, el.getAttribute('data-bind'), el.value);
+  });
+  return draft;
+}
+var items = [];
+var imagePreviewUrls = {}; /* repo path -> just-picked image, for Preview */
+var singlePhoto = '';      /* Behind the Tools main photo, if this card has one */
+function imageRow(src, i) {
+  var shown = src ? (imagePreviewUrls[src] || ('../' + src)) : '';
+  return '<label>' + esc(CONFIG.imageLabel) + '</label>' +
+    (src ? '<div class="photo-row"><img src="' + esc(shown) + '" alt="">' +
+      '<button type="button" class="secondary" data-act="replace-image" data-i="' + i + '">Replace</button>' +
+      '<button type="button" class="secondary" data-act="erase-image" data-i="' + i + '">Erase</button></div>'
+     : '<div class="photo-row"><button type="button" class="secondary" data-act="add-image" data-i="' + i + '">Add</button></div>') +
+    '<p class="field-help">' + esc(CONFIG.imageHelp) + '</p>';
+}
+function renderEntries() {
+  var wrap = document.getElementById('entries');
+  if (!wrap) return;
+  wrap.innerHTML = items.map(function (item, i) {
+    var fields = CONFIG.fields.map(function (f) {
+      var value = esc(item[f.key] || '');
+      var input = f.type === 'textarea'
+        ? '<textarea rows="' + (f.rows || 4) + '" data-field="' + f.key + '" data-i="' + i +
+          '" placeholder="' + esc(f.placeholder) + '">' + value + '</textarea>'
+        : '<input type="text" data-field="' + f.key + '" data-i="' + i + '" value="' + value +
+          '" placeholder="' + esc(f.placeholder) + '">';
+      return '<label>' + esc(f.label) + '</label>' + input +
+        '<p class="field-help">' + esc(f.help) + '</p>';
+    }).join('');
+    return '<section class="entry">' +
+      '<div class="entry-head"><h2>' + esc(CONFIG.itemName) + ' ' + (i + 1) + '</h2>' +
+      '<button type="button" class="secondary" data-act="up" data-i="' + i + '">Move up</button>' +
+      '<button type="button" class="secondary" data-act="down" data-i="' + i + '">Move down</button>' +
+      '<button type="button" class="secondary" data-act="delete" data-i="' + i + '">Delete</button></div>' +
+      fields +
+      (CONFIG.imageField ? imageRow(item[CONFIG.imageField] || '', i) : '') +
+      '</section>';
+  }).join('');
+}
+function renderSinglePhoto() {
+  var wrap = document.getElementById('singlePhoto');
+  if (!wrap) return;
+  var shown = singlePhoto ? (imagePreviewUrls[singlePhoto] || ('../' + singlePhoto)) : '';
+  wrap.innerHTML = singlePhoto
+    ? '<div class="photo-row"><img src="' + esc(shown) + '" alt="">' +
+      '<button type="button" class="secondary" data-single="replace">Replace photo</button>' +
+      '<button type="button" class="secondary" data-single="erase">Erase photo</button></div>'
+    : '<div class="photo-row"><button type="button" class="secondary" data-single="add">Add a photo</button></div>';
+}
+function syncFromInputs() {
+  document.querySelectorAll('[data-field]').forEach(function (el) {
+    items[Number(el.getAttribute('data-i'))][el.getAttribute('data-field')] = el.value;
+  });
+}
+function pickImage(callback) {
+  var input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/*';
+  input.addEventListener('change', function () {
+    if (input.files && input.files[0]) callback(input.files[0]);
+  });
+  input.click();
+}
+function eraseRepoFile(path, doneMessage) {
+  if (path && path.indexOf('assets/uploads/') === 0) {
+    AdminCore.deleteFile(data, path).then(function () { status(doneMessage, false); })
+      .catch(function (err) {
+        status('Removed from the page, but its file could not be erased: ' + err.message, true);
+      });
+  } else { status(doneMessage, false); }
+}
+function collect(forPreview) {
+  syncFromInputs();
+  var draft = collectBound();
+  if (CONFIG.listKey) {
+    draft[CONFIG.section][CONFIG.listKey] = JSON.parse(JSON.stringify(items));
+    if (forPreview && CONFIG.imageField) {
+      draft[CONFIG.section][CONFIG.listKey].forEach(function (item) {
+        if (item[CONFIG.imageField]) {
+          item[CONFIG.imageField] = imagePreviewUrls[item[CONFIG.imageField]] || item[CONFIG.imageField];
+        }
+      });
+    }
+  }
+  if (CONFIG.singlePhotoKey) {
+    draft[CONFIG.section][CONFIG.singlePhotoKey] =
+      forPreview ? (imagePreviewUrls[singlePhoto] || singlePhoto) : singlePhoto;
+  }
+  return draft;
+}
+function fill() {
+  fillBound();
+  AdminCore.mountPageVisibility(data, CONFIG.pageFile.replace('.html', ''));
+  items = CONFIG.listKey
+    ? JSON.parse(JSON.stringify((data[CONFIG.section] && data[CONFIG.section][CONFIG.listKey]) || [])) : [];
+  singlePhoto = CONFIG.singlePhotoKey
+    ? ((data[CONFIG.section] && data[CONFIG.section][CONFIG.singlePhotoKey]) || '') : '';
+  renderEntries();
+  renderSinglePhoto();
+}
+var entriesEl = document.getElementById('entries');
+if (entriesEl) {
+  entriesEl.addEventListener('input', syncFromInputs);
+  entriesEl.addEventListener('click', function (event) {
+    var btn = event.target.closest('[data-act]');
+    if (!btn) return;
+    syncFromInputs();
+    var i = Number(btn.getAttribute('data-i'));
+    var act = btn.getAttribute('data-act');
+    if (act === 'up' && i > 0) { items.splice(i - 1, 0, items.splice(i, 1)[0]); renderEntries(); }
+    if (act === 'down' && i < items.length - 1) { items.splice(i + 1, 0, items.splice(i, 1)[0]); renderEntries(); }
+    if (act === 'delete') {
+      if (!confirm('Delete this ' + CONFIG.itemName.toLowerCase() + '? This cannot be undone.')) return;
+      var img = CONFIG.imageField ? (items[i][CONFIG.imageField] || '') : '';
+      items.splice(i, 1); renderEntries();
+      eraseRepoFile(img, CONFIG.itemName + ' deleted. Press Save to publish the change.');
+    }
+    if (act === 'add-image' || act === 'replace-image') {
+      pickImage(function (file) {
+        status('Uploading image…', false);
+        var oldPath = act === 'replace-image' ? (items[i][CONFIG.imageField] || '') : '';
+        AdminCore.uploadImage(data, file, oldPath).then(function (path) {
+          imagePreviewUrls[path] = URL.createObjectURL(file);
+          items[i][CONFIG.imageField] = path;
+          renderEntries();
+          status('Image uploaded. Press Save to publish it on the page.', false);
+        }).catch(function (err) { status('Upload failed: ' + err.message, true); });
+      });
+    }
+    if (act === 'erase-image') {
+      var src = items[i][CONFIG.imageField] || '';
+      items[i][CONFIG.imageField] = '';
+      renderEntries();
+      eraseRepoFile(src, 'Image erased. Press Save to publish the change.');
+    }
+  });
+}
+var addBtn = document.getElementById('addButton');
+if (addBtn) addBtn.addEventListener('click', function () {
+  syncFromInputs();
+  items.push(JSON.parse(JSON.stringify(CONFIG.newItem)));
+  renderEntries();
+});
+var singleEl = document.getElementById('singlePhoto');
+if (singleEl) singleEl.addEventListener('click', function (event) {
+  var btn = event.target.closest('[data-single]');
+  if (!btn) return;
+  var act = btn.getAttribute('data-single');
+  if (act === 'erase') {
+    var src = singlePhoto;
+    singlePhoto = '';
+    renderSinglePhoto();
+    eraseRepoFile(src, 'Photo erased. Press Save to publish the change.');
+    return;
+  }
+  pickImage(function (file) {
+    status('Uploading photo…', false);
+    AdminCore.uploadImage(data, file, act === 'replace' ? singlePhoto : '').then(function (path) {
+      imagePreviewUrls[path] = URL.createObjectURL(file);
+      singlePhoto = path;
+      renderSinglePhoto();
+      status('Photo uploaded. Press Save to publish it on the page.', false);
+    }).catch(function (err) { status('Upload failed: ' + err.message, true); });
+  });
+});
+document.getElementById('previewButton').addEventListener('click', function () {
+  if (data) AdminCore.preview(collect(true), CONFIG.pageFile);
+});
+document.getElementById('saveButton').addEventListener('click', function () {
+  if (!data) return;
+  var draft = collect(false);
+  status('Saving…', false);
+  var values = {}; values[CONFIG.section] = draft[CONFIG.section]; values.pages = draft.pages;
+  AdminCore.saveSlice(draft, [CONFIG.section, 'pages'], values, 'Update ' + CONFIG.label + ' from admin')
+    .then(function (merged) {
+      data = merged; fill();
+      status('Saved. Your ' + CONFIG.label + ' page now uses these settings.', false);
+    })
+    .catch(function (err) { status('Save failed: ' + err.message, true); });
+});
+if (!AdminCore.isUnlocked()) location.href = 'index.html';
+AdminCore.loadData().then(function (loaded) { data = loaded; fill(); })
+  .catch(function (err) { status(err.message, true); });
+
+</script>
+</body>
+</html>

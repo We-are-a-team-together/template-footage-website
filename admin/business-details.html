@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Details — Website admin</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="admin.css?v=33">
+</head>
+<body>
+<main>
+  <p><a href="index.html">← All admin cards</a></p>
+  <h1>Business Details</h1>
+  <p class="help">These details show on every page of your website — the header,
+  the footer and your contact details. Change them here once and the whole
+  website follows.</p>
+
+  <label for="f-name">Business name</label>
+  <input type="text" id="f-name" data-bind="business.name"
+    placeholder="The full name of your business, as customers know it">
+  <p class="field-help">Shown in the header on laptop screens and in the footer.</p>
+
+  <label for="f-shortName">Short business name</label>
+  <input type="text" id="f-shortName" data-bind="business.shortName"
+    placeholder="A short version of your business name">
+  <p class="field-help">Used where space is tight, like phone screens.</p>
+
+  <label for="f-tagline">Tagline</label>
+  <input type="text" id="f-tagline" data-bind="business.tagline"
+    placeholder="One short line that says what you do">
+  <p class="field-help">Your slogan, in your own words.</p>
+
+  <label for="f-logoFile">Logo picture (phone / rectangular)</label>
+  <input type="file" id="f-logoFile" accept="image/*">
+  <img class="logo-preview" id="logoPreview" alt="Your current logo">
+  <p class="field-help">Pick your logo from this device. It is saved as a picture
+  file inside your website. Replacing it deletes the old logo file, so old
+  logos do not pile up. Uploading happens straight away, before Save.</p>
+
+  <label for="f-logoDesktopFile">Laptop logo picture (circular)</label>
+  <input type="file" id="f-logoDesktopFile" accept="image/*">
+  <img class="logo-preview" id="logoDesktopPreview" alt="Your current laptop logo">
+  <p class="field-help">Shown in the round circle on laptop screens. Leave empty
+  and the phone logo is used there too. Uploading happens straight away, before Save.</p>
+
+  <label for="f-mobileHeaderStyle">Phone header style</label>
+  <select id="f-mobileHeaderStyle" data-bind="business.mobileHeaderStyle">
+    <option value="banner">Banner: round logo on the left, business name next to it</option>
+    <option value="logo">Logo only: my rectangular logo is the whole header strip</option>
+  </select>
+  <p class="field-help">Choose “Logo only” only if your logo is a wide rectangle
+  that already contains your business name. A round logo needs the banner.</p>
+
+  <label for="f-headerBackground">Header colour</label>
+  <input type="color" id="f-headerBackground" data-bind="business.colours.headerBackground">
+  <p class="field-help">The background colour of the top banner. Match it to your business cards.</p>
+
+  <label for="f-headerText">Header writing colour</label>
+  <input type="color" id="f-headerText" data-bind="business.colours.headerText">
+  <p class="field-help">The colour of your business name and menu writing in the header.</p>
+
+  <label for="f-accent">Accent colour</label>
+  <input type="color" id="f-accent" data-bind="business.colours.accent">
+  <p class="field-help">The highlight colour used for buttons and small details.</p>
+
+  <label for="f-pageBackground">Page background colour</label>
+  <input type="color" id="f-pageBackground" data-bind="business.colours.pageBackground">
+  <p class="field-help">The background colour behind the words on your pages.</p>
+
+  <label for="f-bodyText">Page writing colour</label>
+  <input type="color" id="f-bodyText" data-bind="business.colours.bodyText">
+  <p class="field-help">The colour of the normal writing on your pages.</p>
+
+  <label for="f-headingFont">Headings font</label>
+  <input type="text" id="f-headingFont" data-bind="business.fonts.heading"
+    placeholder="For example: Georgia, serif">
+  <p class="field-help">The font for big headings and your business name in the header.</p>
+
+  <label for="f-bodyFont">Normal writing font</label>
+  <input type="text" id="f-bodyFont" data-bind="business.fonts.body"
+    placeholder="For example: Arial, sans-serif">
+  <p class="field-help">The font for everyday paragraphs.</p>
+
+  <label for="f-phone">Phone number</label>
+  <input type="tel" id="f-phone" data-bind="business.phone"
+    placeholder="The number customers should call">
+  <p class="field-help">Shown in the footer. Leave empty and nothing shows — no blank space.</p>
+
+  <label for="f-email">Email address</label>
+  <input type="email" id="f-email" data-bind="business.email"
+    placeholder="The email address customers should write to">
+  <p class="field-help">Shown in the footer. Leave empty and nothing shows.</p>
+
+  <label for="f-address">Address</label>
+  <textarea id="f-address" data-bind="business.address" rows="3"
+    placeholder="Your business address, if you want it on the website"></textarea>
+  <p class="field-help">Shown in the footer. Leave empty and nothing shows.</p>
+
+  <label for="f-companyNumber">Company number</label>
+  <input type="text" id="f-companyNumber" data-bind="business.companyNumber"
+    placeholder="Your Companies House number, if you have one">
+  <p class="field-help">Shown in the footer for limited companies. Leave empty if it does not apply.</p>
+
+  <label for="f-openingHours">Opening hours</label>
+  <input type="text" id="f-openingHours" data-bind="business.openingHours"
+    placeholder="For example: Mon–Fri: 07:30 – 17:30">
+  <p class="field-help">Shown in the footer Contact section. Leave empty and nothing shows.</p>
+
+  <label for="f-footerCredit">Footer credit line</label>
+  <input type="text" id="f-footerCredit" data-bind="business.footerCredit"
+    placeholder="For example: Website crafted by …">
+  <p class="field-help">Small line under the copyright in the footer. Leave empty and nothing shows.</p>
+
+  <label for="f-repoOwner">GitHub owner (set up once)</label>
+  <input type="text" id="f-repoOwner" data-bind="business.repoOwner"
+    placeholder="The GitHub account that owns this website">
+  <p class="field-help">This tells Save where your website lives, so saving works
+  on your own domain too. Your website builder fills this in during setup.</p>
+
+  <label for="f-repoName">GitHub repository (set up once)</label>
+  <input type="text" id="f-repoName" data-bind="business.repoName"
+    placeholder="The repository this website is saved in">
+  <p class="field-help">Set once during setup. You should never need to change it.</p>
+
+  <p id="status" role="status"></p>
+</main>
+<div class="actions">
+  <button class="secondary" id="previewButton" type="button">Preview</button>
+  <button class="primary" id="saveButton" type="button">Save</button>
+</div>
+<script src="core.js?v=33"></script>
+<script>
+'use strict';
+var data = null;
+function getPath(obj, path) {
+  return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, obj);
+}
+function setPath(obj, path, value) {
+  var keys = path.split('.'), last = keys.pop();
+  var target = keys.reduce(function (o, k) { return o[k] = o[k] || {}; }, obj);
+  target[last] = value;
+}
+function fill() {
+  document.querySelectorAll('[data-bind]').forEach(function (el) {
+    var value = getPath(data, el.getAttribute('data-bind'));
+    if (value != null) el.value = value;
+  });
+  var preview = document.getElementById('logoPreview');
+  preview.src = data.business.logo || '';
+  preview.style.display = data.business.logo ? 'block' : 'none';
+  var dpreview = document.getElementById('logoDesktopPreview');
+  dpreview.src = data.business.logoDesktop || '';
+  dpreview.style.display = data.business.logoDesktop ? 'block' : 'none';
+}
+function collect() {
+  var draft = JSON.parse(JSON.stringify(data));
+  document.querySelectorAll('[data-bind]').forEach(function (el) {
+    setPath(draft, el.getAttribute('data-bind'), el.value);
+  });
+  draft.business.logo = data.business.logo || '';
+  draft.business.logoDesktop = data.business.logoDesktop || '';
+  return draft;
+}
+if (!AdminCore.isUnlocked()) location.href = 'index.html';
+AdminCore.loadData().then(function (loaded) { data = loaded; fill(); })
+  .catch(function (err) { AdminCore.status(document.getElementById('status'), err.message, true); });
+document.getElementById('f-logoFile').addEventListener('change', function (event) {
+  var file = event.target.files[0];
+  if (!file || !data) return;
+  var statusEl = document.getElementById('status');
+  AdminCore.status(statusEl, 'Uploading your logo…', false);
+  AdminCore.uploadImage(collect(), file, data.business.logo).then(function (path) {
+    data.business.logo = path;
+    fill();
+    AdminCore.status(statusEl, 'Logo uploaded. Press Save to publish it with your other changes.', false);
+  }).catch(function (err) {
+    AdminCore.status(statusEl, 'Logo upload failed: ' + err.message, true);
+  });
+});
+document.getElementById('f-logoDesktopFile').addEventListener('change', function (event) {
+  var file = event.target.files[0];
+  if (!file || !data) return;
+  var statusEl = document.getElementById('status');
+  AdminCore.status(statusEl, 'Uploading your laptop logo…', false);
+  AdminCore.uploadImage(collect(), file, data.business.logoDesktop).then(function (path) {
+    data.business.logoDesktop = path;
+    fill();
+    AdminCore.status(statusEl, 'Laptop logo uploaded. Press Save to publish it.', false);
+  }).catch(function (err) {
+    AdminCore.status(statusEl, 'Laptop logo upload failed: ' + err.message, true);
+  });
+});
+document.getElementById('previewButton').addEventListener('click', function () {
+  if (data) AdminCore.preview(collect());
+});
+document.getElementById('saveButton').addEventListener('click', function () {
+  if (!data) return;
+  var statusEl = document.getElementById('status');
+  var draft = collect();
+  AdminCore.status(statusEl, 'Saving…', false);
+  AdminCore.saveSlice(draft, ['business'], { business: draft.business },
+    'Update Business Details from admin')
+    .then(function (merged) {
+      data = merged; fill();
+      AdminCore.status(statusEl, 'Saved. Your website now uses these business details.', false);
+    })
+    .catch(function (err) {
+      AdminCore.status(statusEl, 'Save failed: ' + err.message, true);
+    });
+});
+</script>
+</body>
+</html>

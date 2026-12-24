@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Cards — Website admin</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="admin.css?v=33">
+<style>
+  .tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:14px 0}
+  .tpl{border:2px solid #d8dee7;border-radius:12px;background:#fff;padding:8px;cursor:pointer;text-align:left;width:100%}
+  .tpl.in-use{border-color:#14213d;box-shadow:0 0 0 2px #f2c14e}
+  .tpl .mini{height:190px;overflow:hidden;border-radius:8px;pointer-events:none;position:relative;display:block}
+  .tpl .mini>div{transform:scale(.36);transform-origin:top left;width:430px}
+  .tpl .tpl-name{font-weight:700;margin-top:8px;color:#1d2733;display:block}
+  .star{color:#b8860b}
+  .card-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .card-row .grow{flex:1;min-width:180px}
+  .link-box{word-break:break-all;background:#f4f6f9;border:1px solid #d8dee7;border-radius:9px;padding:10px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <p><a href="index.html">← All admin cards</a></p>
+  <h1>Business Cards</h1>
+  <p class="help">Your digital business cards — unlimited. Each card gets its own
+  clean link naming the business and the person, ready to write to a printed NFC
+  card or share. Pick from 20 layouts; change layout any time without losing the
+  details. Save on the card saves the full contact in one tap, Share sends the
+  living-card link. Phone and email show as tappable icons only, never written out.</p>
+  <p id="status" role="status"></p>
+
+  <section id="list-view">
+    <h2>Your cards</h2>
+    <div id="card-list"></div>
+    <button class="primary add-button" type="button" id="new-card">+ New card</button>
+  </section>
+
+  <section id="edit-view" hidden>
+    <h2 id="edit-heading">Card</h2>
+
+    <label>Auto-personalise from Business Details</label>
+    <p class="field-help">Tick this and press the button to copy the business name,
+    slogan, logo, phone, email and colours from Business Details into this card.
+    Every field stays changeable afterwards — nothing is locked.</p>
+    <label style="font-weight:400"><input type="checkbox" id="f-auto"> Yes, fill from Business Details</label>
+    <button class="secondary" type="button" id="apply-auto">Fill from Business Details</button>
+
+    <label for="f-name">Person's name</label>
+    <input type="text" id="f-name" placeholder="The name shown on the card, e.g. Jane Doe">
+    <p class="field-help">Shown big on the card and saved into the contact.</p>
+
+    <label for="f-role">Role / job title</label>
+    <input type="text" id="f-role" placeholder="e.g. Managing Director">
+    <p class="field-help">Shown under the name. Leave empty and nothing shows — no blank gap.</p>
+
+    <label for="f-business">Business name</label>
+    <input type="text" id="f-business" placeholder="The business this person belongs to">
+    <p class="field-help">Used on the card, in the saved contact, and to build the card link.</p>
+
+    <label for="f-slug">Card link name</label>
+    <input type="text" id="f-slug" placeholder="Built for you from business + person">
+    <p class="field-help">This becomes the end of the card's web link. It is fixed once
+    the card is first saved, so a link already written to a printed NFC card never
+    breaks — changing the displayed name later does not change the link.</p>
+    <div class="link-box" id="link-preview"></div>
+
+    <label for="f-slogan">Business slogan</label>
+    <input type="text" id="f-slogan" placeholder="Your business slogan (optional)">
+    <p class="field-help">The business's own line, shown under the business name.</p>
+
+    <label for="f-tagline">Personal tagline</label>
+    <input type="text" id="f-tagline" placeholder="A short line about this person (optional)">
+    <p class="field-help">One short sentence in this person's own voice.</p>
+
+    <label for="f-description">Business description</label>
+    <textarea id="f-description" rows="4" placeholder="One or two sentences about what the business does (optional)"></textarea>
+    <p class="field-help">Optional. Keep it short — this is a card, not a brochure.</p>
+
+    <label for="f-phone">Phone number</label>
+    <input type="tel" id="f-phone" placeholder="The number the phone icon should call">
+    <p class="field-help">Never written out on the card — visitors tap the phone icon.
+    It is included when they tap Save.</p>
+
+    <label for="f-email">Email address</label>
+    <input type="email" id="f-email" placeholder="The address the email icon should write to">
+    <p class="field-help">Never written out on the card — visitors tap the email icon.
+    It is included when they tap Save.</p>
+
+    <label for="f-website">Website</label>
+    <input type="url" id="f-website" placeholder="e.g. yourbusiness.co.uk">
+    <p class="field-help">The globe icon opens this. Leave empty for no globe icon.</p>
+
+    <label>Social / other links</label>
+    <p class="field-help">LinkedIn, Facebook, Instagram, reviews — any link, with the
+    label visitors should see. Add as many as you like.</p>
+    <div id="links-list"></div>
+    <button class="secondary add-button" type="button" id="add-link">+ Add a link</button>
+
+    <label>Profile picture</label>
+    <p class="field-help">A clear headshot works best. Saved as a file in the website
+    repository; replacing it erases the old picture. No picture means the person's
+    initials show instead — never a blank box.</p>
+    <div class="photo-row" id="photo-row"></div>
+
+    <label>Business logo</label>
+    <p class="field-help">Shown on the card. Saved as a repository file; replacing
+    erases the old one.</p>
+    <div class="photo-row" id="logo-row"></div>
+
+    <label>Share preview picture</label>
+    <p class="field-help">The picture WhatsApp and Facebook show when the card link is
+    shared — this person's own logo mark works best. Leave it empty and the logo
+    (or profile picture) is used. Saving rewrites the preview so it never goes stale.</p>
+    <div class="photo-row" id="preview-row"></div>
+
+    <label>Layout — pick one of the 20</label>
+    <p class="field-help">Tap a layout to use it. The one in use is starred ★ and
+    outlined. Picking a layout also applies its suggested colours — change them
+    below afterwards if you like. Details are never lost when you switch.</p>
+    <div class="tpl-grid" id="tpl-grid"></div>
+
+    <label>Colours</label>
+    <p class="field-help">Background, text and accent (buttons and icons), plus the
+    panel colour some layouts use. Pick what matches the printed card.</p>
+    <div id="colour-fields"></div>
+
+    <label for="f-font-heading">Heading font</label>
+    <select id="f-font-heading"></select>
+    <p class="field-help">Font for the name and business name.</p>
+    <label for="f-font-body">Body font</label>
+    <select id="f-font-body"></select>
+    <p class="field-help">Font for everything else.</p>
+
+    <label for="f-size-name">Name size</label>
+    <select id="f-size-name">
+      <option value="1.5">Small</option><option value="1.9">Medium</option>
+      <option value="2.3">Large</option><option value="2.8">Extra large</option>
+    </select>
+    <p class="field-help">How big the person's name shows.</p>
+    <label for="f-size-body">Text size</label>
+    <select id="f-size-body">
+      <option value="0.9">Small</option><option value="1">Medium</option>
+      <option value="1.1">Large</option>
+    </select>
+    <p class="field-help">How big the rest of the words show.</p>
+  </section>
+</main>
+<div class="actions">
+  <button class="secondary" type="button" id="back-btn" hidden>Back to list</button>
+  <button class="secondary" type="button" id="copy-btn" hidden>Get / copy link</button>
+  <button class="secondary" type="button" id="preview-btn" disabled>Preview</button>
+  <button class="primary" type="button" id="save-btn" disabled>Save</button>
+</div>
+<script src="core.js?v=33"></script>
+<script src="../cards/templates.js?v=33"></script>
+<script>
+'use strict';
+if (!AdminCore.isUnlocked()) location.href = 'index.html';
+var esc = AdminCore.esc;
+var statusEl = document.getElementById('status');
+var data = null;
+var draft = null;
+var isNew = false;
+var FONTS = [
+  "Georgia, 'Times New Roman', serif",
+  'Arial, Helvetica, sans-serif',
+  "'Segoe UI', Arial, sans-serif",
+  "'Trebuchet MS', Arial, sans-serif",
+  'Verdana, Geneva, sans-serif',
+  "'Palatino Linotype', Georgia, serif"
+];
+var COLOUR_FIELDS = [
+  ['background', 'Background colour'],
+  ['text', 'Text colour'],
+  ['accent', 'Accent colour (buttons and icons)'],
+  ['panel', 'Panel colour (some layouts)'],
+  ['panelText', 'Panel text colour']
+];
+function field(id) { return document.getElementById(id); }
+function registry() {
+  if (!data.cards) data.cards = { defaults: {}, items: [] };
+  if (!Array.isArray(data.cards.items)) data.cards.items = [];
+  return data.cards.items;
+}
+function cardLink(slug) { return new URL('../cards/' + slug + '/', location.href).href; }
+function blankCard() {
+  var d = (data.cards && data.cards.defaults) || {};
+  return CardTemplates.defaults({
+    slug: '', name: '', role: '', businessName: '', slogan: '', tagline: '',
+    description: '', phone: '', email: '', website: '', links: [],
+    photo: '', logo: '', previewImage: '', template: d.template || 1,
+    colours: d.colours || undefined, fonts: d.fonts || undefined,
+    sizes: d.sizes || undefined
+  });
+}
+function copyLink(slug) {
+  var link = cardLink(slug);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(link).then(function () {
+      AdminCore.status(statusEl, 'Link copied: ' + link);
+    }, function () { window.prompt('Copy this card link:', link); });
+  } else { window.prompt('Copy this card link:', link); }
+}
+function renderList() {
+  field('list-view').hidden = false;
+  field('edit-view').hidden = true;
+  field('back-btn').hidden = true;
+  field('copy-btn').hidden = true;
+  field('preview-btn').disabled = true;
+  field('save-btn').disabled = true;
+  var items = registry();
+  var box = field('card-list');
+  if (!items.length) {
+    box.innerHTML = '<p class="help">No cards yet. Press <strong>+ New card</strong> ' +
+      'to make the first one — there is no limit.</p>';
+    return;
+  }
+  box.innerHTML = items.map(function (item, i) {
+    return '<div class="entry"><div class="card-row"><div class="grow">' +
+      '<strong>' + esc(item.name || item.slug) + '</strong>' +
+      (item.role ? ' — ' + esc(item.role) : '') +
+      '<div class="field-help">' + esc(item.businessName || '') +
+      ' · layout ' + esc(item.template || 1) + '</div>' +
+      '<div class="link-box">' + esc(cardLink(item.slug)) + '</div></div>' +
+      '<button class="secondary" type="button" data-copy="' + i + '">Get / copy link</button>' +
+      '<button class="secondary" type="button" data-edit="' + i + '">Edit</button>' +
+      '<button class="secondary" type="button" data-delete="' + i + '">Delete</button>' +
+      '</div></div>';
+  }).join('');
+  box.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () { copyLink(items[Number(b.dataset.copy)].slug); });
+  });
+  box.querySelectorAll('[data-edit]').forEach(function (b) {
+    b.addEventListener('click', function () { editCard(items[Number(b.dataset.edit)]); });
+  });
+  box.querySelectorAll('[data-delete]').forEach(function (b) {
+    b.addEventListener('click', function () { deleteCard(items[Number(b.dataset.delete)]); });
+  });
+}
+function fillFontSelect(el, value) {
+  el.innerHTML = FONTS.map(function (f) {
+    return '<option value="' + esc(f) + '"' + (f === value ? ' selected' : '') + '>' +
+      esc(f.split(',')[0].replace(/'/g, '')) + '</option>';
+  }).join('');
+}
+function imageRow(rowId, key, label) {
+  var row = field(rowId);
+  var current = draft[key];
+  row.innerHTML = (current
+    ? '<img alt="" src="../' + esc(current) + '">'
+    : '<span class="field-help">No ' + esc(label) + ' yet.</span>') +
+    '<label style="display:inline-block;padding:8px 14px;border:1px solid #14213d;' +
+    'border-radius:10px;cursor:pointer;font-weight:700;margin:0;background:#fff">' +
+    (current ? 'Replace' : 'Upload') +
+    '<input type="file" accept="image/*" hidden></label>' +
+    (current ? '<button class="secondary" type="button" data-erase>Erase</button>' : '');
+  row.querySelector('input[type=file]').addEventListener('change', function (ev) {
+    var file = ev.target.files[0];
+    if (!file) return;
+    AdminCore.status(statusEl, 'Uploading ' + label + '…');
+    AdminCore.uploadImage(data, file, draft[key]).then(function (path) {
+      draft[key] = path;
+      imageRow(rowId, key, label);
+      renderTemplates();
+      AdminCore.status(statusEl, label + ' uploaded. Press Save to publish the card.');
+    }).catch(function (err) { AdminCore.status(statusEl, err.message, true); });
+  });
+  var erase = row.querySelector('[data-erase]');
+  if (erase) erase.addEventListener('click', function () {
+    var old = draft[key];
+    draft[key] = '';
+    imageRow(rowId, key, label);
+    renderTemplates();
+    if (old) AdminCore.deleteFile(data, old).then(function () {
+      AdminCore.status(statusEl, label + ' erased. Press Save to publish the card.');
+    }).catch(function (err) { AdminCore.status(statusEl, err.message, true); });
+  });
+}
+function renderLinks() {
+  var box = field('links-list');
+  box.innerHTML = draft.links.map(function (link, i) {
+    return '<div class="entry"><div class="entry-head"><h2>Link ' + (i + 1) + '</h2>' +
+      '<button class="secondary" type="button" data-del-link="' + i + '">Delete link</button></div>' +
+      '<label>Label visitors see</label>' +
+      '<input type="text" data-link-label="' + i + '" value="' + esc(link.label || '') + '" placeholder="e.g. LinkedIn">' +
+      '<label>Web address</label>' +
+      '<input type="url" data-link-url="' + i + '" value="' + esc(link.url || '') +
+      '" placeholder="e.g. linkedin.com/in/yourname"></div>';
+  }).join('');
+  box.querySelectorAll('[data-link-label]').forEach(function (input) {
+    input.addEventListener('input', function () { draft.links[Number(input.dataset.linkLabel)].label = input.value; });
+  });
+  box.querySelectorAll('[data-link-url]').forEach(function (input) {
+    input.addEventListener('input', function () { draft.links[Number(input.dataset.linkUrl)].url = input.value; });
+  });
+  box.querySelectorAll('[data-del-link]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      draft.links.splice(Number(b.dataset.delLink), 1);
+      renderLinks();
+    });
+  });
+}
+function renderColours() {
+  field('colour-fields').innerHTML = COLOUR_FIELDS.map(function (pair) {
+    return '<label for="colour-' + pair[0] + '">' + esc(pair[1]) + '</label>' +
+      '<input type="color" id="colour-' + pair[0] + '" value="' + esc(draft.colours[pair[0]]) + '">';
+  }).join('');
+  COLOUR_FIELDS.forEach(function (pair) {
+    field('colour-' + pair[0]).addEventListener('input', function (ev) {
+      draft.colours[pair[0]] = ev.target.value;
+      renderTemplates();
+    });
+  });
+}
+function sampleCard(templateId) {
+  var sample = JSON.parse(JSON.stringify(draft));
+  sample.template = templateId;
+  if (!sample.name) sample.name = 'Jane Doe';
+  if (!sample.businessName) sample.businessName = 'Example Business';
+  if (!sample.role) sample.role = 'Owner';
+  return sample;
+}
+function renderTemplates() {
+  var grid = field('tpl-grid');
+  grid.innerHTML = CardTemplates.templates.map(function (t) {
+    var inUse = Number(draft.template) === t.id;
+    return '<button type="button" class="tpl' + (inUse ? ' in-use' : '') +
+      '" data-template="' + t.id + '" aria-pressed="' + inUse + '">' +
+      '<span class="mini"><div>' + CardTemplates.render(sampleCard(t.id)) + '</div></span>' +
+      '<span class="tpl-name">' + t.id + '. ' + esc(t.name) +
+      (inUse ? ' <span class="star" title="Layout in use">★ in use</span>' : '') +
+      '</span></button>';
+  }).join('');
+  grid.querySelectorAll('[data-template]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = CardTemplates.templates.filter(function (x) {
+        return x.id === Number(b.dataset.template);
+      })[0];
+      draft.template = t.id;
+      if (t.suggest) draft.colours = Object.assign({}, draft.colours, t.suggest);
+      renderColours();
+      renderTemplates();
+    });
+  });
+}
+function syncSlugPreview() {
+  var slug = field('f-slug').value.trim();
+  field('link-preview').textContent = slug
+    ? 'Card link will be: ' + cardLink(slug)
+    : 'Card link will be built from the business and person names when you save.';
+}
+function openEditor() {
+  field('list-view').hidden = true;
+  field('edit-view').hidden = false;
+  field('back-btn').hidden = false;
+  field('copy-btn').hidden = isNew;
+  field('preview-btn').disabled = false;
+  field('save-btn').disabled = false;
+  field('edit-heading').textContent = isNew ? 'New card' : 'Edit card';
+  field('f-name').value = draft.name || '';
+  field('f-role').value = draft.role || '';
+  field('f-business').value = draft.businessName || '';
+  field('f-slug').value = draft.slug || '';
+  field('f-slug').disabled = !isNew;
+  field('f-slogan').value = draft.slogan || '';
+  field('f-tagline').value = draft.tagline || '';
+  field('f-description').value = draft.description || '';
+  field('f-phone').value = draft.phone || '';
+  field('f-email').value = draft.email || '';
+  field('f-website').value = draft.website || '';
+  fillFontSelect(field('f-font-heading'), draft.fonts.heading);
+  fillFontSelect(field('f-font-body'), draft.fonts.body);
+  field('f-size-name').value = String(draft.sizes.name);
+  field('f-size-body').value = String(draft.sizes.body);
+  renderLinks();
+  renderColours();
+  imageRow('photo-row', 'photo', 'profile picture');
+  imageRow('logo-row', 'logo', 'business logo');
+  imageRow('preview-row', 'previewImage', 'share preview picture');
+  renderTemplates();
+  syncSlugPreview();
+}
+function collectDraft() {
+  draft.name = field('f-name').value.trim();
+  draft.role = field('f-role').value.trim();
+  draft.businessName = field('f-business').value.trim();
+  draft.slogan = field('f-slogan').value.trim();
+  draft.tagline = field('f-tagline').value.trim();
+  draft.description = field('f-description').value.trim();
+  draft.phone = field('f-phone').value.trim();
+  draft.email = field('f-email').value.trim();
+  draft.website = field('f-website').value.trim();
+  draft.fonts.heading = field('f-font-heading').value;
+  draft.fonts.body = field('f-font-body').value;
+  draft.sizes.name = Number(field('f-size-name').value);
+  draft.sizes.body = Number(field('f-size-body').value);
+  draft.links = draft.links.filter(function (l) { return l.label || l.url; });
+  if (isNew) {
+    var wanted = field('f-slug').value.trim() ||
+      CardTemplates.buildSlug(draft.businessName, draft.name);
+    wanted = CardTemplates.buildSlug('', wanted);
+    var taken = registry().map(function (i) { return i.slug; });
+    draft.slug = CardTemplates.uniqueSlug(wanted, taken);
+  }
+  return draft;
+}
+function editCard(item) {
+  AdminCore.status(statusEl, 'Loading card…');
+  fetch('../cards/' + item.slug + '.json', { cache: 'no-cache' })
+    .then(function (r) {
+      if (!r.ok) throw new Error('Could not load this card file (' + r.status + ').');
+      return r.json();
+    })
+    .then(function (card) {
+      draft = CardTemplates.defaults(card);
+      draft.slug = item.slug;
+      isNew = false;
+      openEditor();
+      AdminCore.status(statusEl, '');
+    })
+    .catch(function (err) { AdminCore.status(statusEl, err.message, true); });
+}
+function deleteCard(item) {
+  if (!window.confirm('Delete the card for ' + (item.name || item.slug) +
+      ' completely? Its link will stop working, including on any printed NFC card.')) return;
+  AdminCore.status(statusEl, 'Deleting card…');
+  var items = registry().filter(function (i) { return i.slug !== item.slug; });
+  AdminCore.deleteFile(data, 'cards/' + item.slug + '.json')
+    .catch(function () { /* already gone — keep deleting the rest */ })
+    .then(function () { return AdminCore.deleteFile(data, 'cards/' + item.slug + '/index.html'); })
+    .catch(function () { /* preview page already gone */ })
+    .then(function () {
+      var cards = Object.assign({}, data.cards, { items: items });
+      return AdminCore.saveSlice(data, ['cards'], { cards: cards },
+        'Delete business card ' + item.slug + ' from admin');
+    })
+    .then(function (merged) {
+      data = merged;
+      renderList();
+      AdminCore.status(statusEl, 'Card deleted completely — file, share preview and list entry erased.');
+    })
+    .catch(function (err) { AdminCore.status(statusEl, err.message, true); });
+}
+field('new-card').addEventListener('click', function () {
+  draft = blankCard();
+  isNew = true;
+  openEditor();
+  AdminCore.status(statusEl, '');
+});
+field('back-btn').addEventListener('click', renderList);
+field('copy-btn').addEventListener('click', function () {
+  if (draft && draft.slug) copyLink(draft.slug);
+});
+field('add-link').addEventListener('click', function () {
+  draft.links.push({ label: '', url: '' });
+  renderLinks();
+});
+['f-name', 'f-business', 'f-slug'].forEach(function (id) {
+  field(id).addEventListener('input', function () {
+    if (isNew && id !== 'f-slug' && !field('f-slug').value.trim()) {
+      field('link-preview').textContent = 'Card link will be: ' + cardLink(
+        CardTemplates.buildSlug(field('f-business').value, field('f-name').value));
+    } else { syncSlugPreview(); }
+  });
+});
+field('apply-auto').addEventListener('click', function () {
+  if (!field('f-auto').checked) {
+    AdminCore.status(statusEl, 'Tick the auto-personalise box first, then press the button.', true);
+    return;
+  }
+  collectDraft();
+  var b = data.business || {};
+  draft.businessName = b.name || draft.businessName;
+  draft.slogan = b.tagline || draft.slogan;
+  draft.logo = b.logo || draft.logo;
+  draft.phone = b.phone || draft.phone;
+  draft.email = b.email || draft.email;
+  if (b.colours) {
+    draft.colours.background = b.colours.headerBackground || draft.colours.background;
+    draft.colours.accent = b.colours.accent || draft.colours.accent;
+    draft.colours.text = b.colours.headerText || draft.colours.text;
+  }
+  if (b.fonts) draft.fonts = Object.assign({}, draft.fonts, b.fonts);
+  openEditor();
+  AdminCore.status(statusEl, 'Filled from Business Details. Check every field, then Save.');
+});
+field('preview-btn').addEventListener('click', function () {
+  collectDraft();
+  sessionStorage.setItem('wc_card_preview', JSON.stringify(draft));
+  window.open('../card.html?preview=1', '_blank');
+});
+field('save-btn').addEventListener('click', function () {
+  collectDraft();
+  if (!draft.name) {
+    AdminCore.status(statusEl, 'Type the person\'s name first — a card needs a name.', true);
+    return;
+  }
+  var btn = field('save-btn');
+  btn.disabled = true;
+  AdminCore.status(statusEl, 'Saving card…');
+  /* Share preview picture must point at the address the site actually
+     lives at today, not a future custom domain that is not wired yet.
+     Admin sits in /admin/, so site root is one level up. */
+  var domain = location.origin + location.pathname.replace(/\/admin\/[^/]*$/, '');
+  var previewPage = CardTemplates.buildPreviewPage(draft, domain);
+  AdminCore.saveJsonFile(data, 'cards/' + draft.slug + '.json', draft,
+      'Save business card ' + draft.slug + ' from admin')
+    .then(function () {
+      return AdminCore.saveTextFile(data, 'cards/' + draft.slug + '/index.html',
+        previewPage, 'Rewrite share preview for ' + draft.slug + ' from admin');
+    })
+    .then(function () {
+      var items = registry().filter(function (i) { return i.slug !== draft.slug; });
+      items.push({
+        slug: draft.slug, name: draft.name, role: draft.role,
+        businessName: draft.businessName, template: draft.template
+      });
+      var cards = Object.assign({}, data.cards, { items: items });
+      return AdminCore.saveSlice(data, ['cards'], { cards: cards },
+        'Update business cards list from admin');
+    })
+    .then(function (merged) {
+      data = merged;
+      isNew = false;
+      field('f-slug').value = draft.slug;
+      field('f-slug').disabled = true;
+      field('copy-btn').hidden = false;
+      syncSlugPreview();
+      AdminCore.status(statusEl,
+        'Saved. Card link: ' + cardLink(draft.slug) +
+        (domain ? '' : ' Tip: set your website address in the SEO card so WhatsApp ' +
+          'share previews can find the preview picture.'));
+    })
+    .catch(function (err) { AdminCore.status(statusEl, err.message, true); })
+    .then(function () { btn.disabled = false; });
+});
+AdminCore.loadData().then(function (loaded) {
+  data = loaded;
+  renderList();
+}).catch(function (err) { AdminCore.status(statusEl, err.message, true); });
+</script>
+</body>
+</html>

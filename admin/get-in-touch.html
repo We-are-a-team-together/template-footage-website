@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get in Touch — Website admin</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="admin.css?v=33">
+</head>
+<body>
+<main>
+  <p><a href="index.html">← All admin cards</a></p>
+  <h1>Get in Touch</h1>
+  <p class="help">Here you can edit everything that shows up on the Get in Touch page: the two switch buttons, where each kind of enquiry is sent, and every word on the form.</p>
+
+  <label for="f-heading">Page heading</label>
+  <input type="text" id="f-heading" data-bind="contact.heading" placeholder="The big title at the top of the page">
+  <p class="field-help">The big title visitors see first on this page.</p>
+  <label for="f-intro">Sentence under the heading</label>
+  <textarea id="f-intro" data-bind="contact.intro" rows="2" placeholder="One or two sentences inviting people to write"></textarea>
+  <p class="field-help">A short introduction under the heading. Leave empty to show nothing.</p>
+  <label for="f-headingSize">Heading size</label>
+  <select id="f-headingSize" data-bind="contact.headingSize">
+    <option value="1.8rem">Small</option><option value="2.2rem">Medium</option>
+    <option value="2.6rem">Large</option><option value="3.2rem">Extra large</option>
+  </select>
+  <p class="field-help">How big the page heading is. Preview to see it.</p>
+  <label for="f-headingColour">Heading colour</label>
+  <input type="color" id="f-headingColour" data-bind="contact.headingColour">
+  <p class="field-help">The colour of the page heading.</p>
+  <label for="f-textColour">Words colour</label>
+  <input type="color" id="f-textColour" data-bind="contact.textColour">
+  <p class="field-help">The colour of the other words on this page.</p>
+  <label for="f-font">Words font</label>
+  <input type="text" id="f-font" data-bind="contact.font" placeholder="For example: Georgia, serif">
+  <p class="field-help">The font for everything on this page.</p>
+  <h2 style="margin-top:32px">The two switch buttons</h2>
+  <p class="help">One form, two buttons. Project mode is for customers; careers
+  mode adds a Position / Trade Role box and can send to a different email.</p>
+  <label for="f-projectButton">Project button words</label>
+  <input type="text" id="f-projectButton" data-bind="contact.projectButton"
+    placeholder="For example: Project &amp; Tender Enquiry">
+  <p class="field-help">The button customers tap before writing about a job.</p>
+  <label for="f-careersButton">Careers button words</label>
+  <input type="text" id="f-careersButton" data-bind="contact.careersButton"
+    placeholder="For example: Careers &amp; Subcontractors">
+  <p class="field-help">The button workers and subcontractors tap.</p>
+  <label for="f-projectEmail">Project enquiries go to this email</label>
+  <input type="email" id="f-projectEmail" data-bind="contact.projectEmail"
+    placeholder="Leave empty to use the email in Business Details">
+  <p class="field-help">Where project enquiries are sent.</p>
+  <label for="f-careersEmail">Careers enquiries go to this email</label>
+  <input type="email" id="f-careersEmail" data-bind="contact.careersEmail"
+    placeholder="Leave empty to use the project email">
+  <p class="field-help">A separate inbox for job enquiries, if you want one.</p>
+
+  <h2 style="margin-top:32px">How enquiries are sent</h2>
+  <label for="f-sendMethod">Sending method</label>
+  <select id="f-sendMethod" data-bind="contact.sendMethod">
+    <option value="formspree">Formspree — sends straight to your inbox (recommended)</option>
+    <option value="formsubmit">FormSubmit — sends straight to your inbox</option>
+    <option value="mailto">Visitor's email app — opens their email with the message ready</option>
+  </select>
+  <p class="field-help">With <strong>FormSubmit</strong>, tapping Send delivers the
+  enquiry straight to the email address above — the visitor needs no email app
+  set up, which is why it is recommended. FormSubmit is a free third-party
+  service: enquiries pass through FormSubmit on their way to you, and spam
+  protection is included. One thing to know: the <strong>first</strong> enquiry
+  sent to a new email address makes FormSubmit send that inbox an activation
+  email — click the link in it once, and every enquiry after that arrives
+  directly. Send yourself a test enquiry after switching this on, so the
+  activation is done before a real customer writes. With
+  <strong>visitor's email app</strong>, Send opens the visitor's own email app
+  with the message ready for them to send; if they have no email app set up,
+  nothing is sent.</p>
+  <label for="f-projectFormspree">Formspree form for project enquiries</label>
+  <input type="text" id="f-projectFormspree" data-bind="contact.projectFormspree"
+    placeholder="Paste the Formspree form link, like https://formspree.io/f/xxxxxxxx">
+  <p class="field-help">Create a free form at formspree.io using the project
+  email above, then paste its link here. Only needed when Formspree is chosen.</p>
+  <label for="f-careersFormspree">Formspree form for careers enquiries</label>
+  <input type="text" id="f-careersFormspree" data-bind="contact.careersFormspree"
+    placeholder="Leave empty to use the project Formspree form">
+  <p class="field-help">A second Formspree form if careers enquiries should go
+  to a different inbox.</p>
+  <label for="f-sendingMessage">Message while sending</label>
+  <input type="text" id="f-sendingMessage" data-bind="contact.sendingMessage"
+    placeholder="For example: Sending your enquiry…">
+  <p class="field-help">Shown for the moment while the enquiry is on its way. Leave empty to use the example.</p>
+  <label for="f-successMessage">Message after sending</label>
+  <input type="text" id="f-successMessage" data-bind="contact.successMessage"
+    placeholder="For example: Thank you — your enquiry has been sent.">
+  <p class="field-help">Shown once the enquiry has been delivered. Leave empty to use the example.</p>
+  <label for="f-failureMessage">Message if sending fails</label>
+  <input type="text" id="f-failureMessage" data-bind="contact.failureMessage"
+    placeholder="For example: Sorry, your enquiry could not be sent. Please email us directly:">
+  <p class="field-help">Shown if FormSubmit cannot deliver, with your email address
+  as a tappable link underneath the words. Leave empty to use the example.</p>
+
+  <h2 style="margin-top:32px">Form labels</h2>
+  <p class="help">Every word on the form can be changed here.</p>
+  <label for="f-nameLabel">Name box label</label>
+  <input type="text" id="f-nameLabel" data-bind="contact.nameLabel" placeholder="For example: Your name">
+  <p class="field-help">The words above the name box.</p>
+  <label for="f-emailLabel">Email box label</label>
+  <input type="text" id="f-emailLabel" data-bind="contact.emailLabel" placeholder="For example: Your email">
+  <p class="field-help">The words above the email box.</p>
+  <label for="f-phoneLabel">Phone box label</label>
+  <input type="text" id="f-phoneLabel" data-bind="contact.phoneLabel" placeholder="For example: Your phone number (optional)">
+  <p class="field-help">The words above the phone box. The phone box is always optional.</p>
+  <label for="f-companyLabel">Company box label (project mode only)</label>
+  <input type="text" id="f-companyLabel" data-bind="contact.companyLabel" placeholder="For example: Company you work for">
+  <p class="field-help">Only shown after tapping the project button. A decision-maker states the business they work for.</p>
+  <label for="f-roleLabel">Role box label (project mode only)</label>
+  <input type="text" id="f-roleLabel" data-bind="contact.roleLabel" placeholder="For example: Your role">
+  <p class="field-help">For example QS, contracts manager or director.</p>
+  <label for="f-locationLabel">Project location box label (project mode only)</label>
+  <input type="text" id="f-locationLabel" data-bind="contact.locationLabel" placeholder="For example: Project location">
+  <p class="field-help">Where the project is.</p>
+  <label for="f-positionLabel">Position box label (careers mode only)</label>
+  <input type="text" id="f-positionLabel" data-bind="contact.positionLabel" placeholder="For example: Position / Trade Role">
+  <p class="field-help">Only shown after tapping the careers button.</p>
+  <label for="f-messageLabel">Message box label</label>
+  <input type="text" id="f-messageLabel" data-bind="contact.messageLabel" placeholder="For example: Your message">
+  <p class="field-help">The words above the big message box.</p>
+  <label for="f-projectPlaceholder">Guidance inside the message box (project mode)</label>
+  <input type="text" id="f-projectPlaceholder" data-bind="contact.projectMessagePlaceholder"
+    placeholder="Hint text customers see before typing">
+  <p class="field-help">Light grey hint words inside the empty message box.</p>
+  <label for="f-careersPlaceholder">Guidance inside the message box (careers mode)</label>
+  <input type="text" id="f-careersPlaceholder" data-bind="contact.careersMessagePlaceholder"
+    placeholder="Hint text workers see before typing">
+  <p class="field-help">Light grey hint words inside the empty message box in careers mode.</p>
+  <label for="f-sendButton">Send button words</label>
+  <input type="text" id="f-sendButton" data-bind="contact.sendButton" placeholder="For example: Send enquiry">
+  <p class="field-help">The words on the button that sends the enquiry, whichever sending method you chose above.</p>
+  <label for="f-subjectPrefix">Email subject starts with</label>
+  <input type="text" id="f-subjectPrefix" data-bind="contact.subjectPrefix" placeholder="For example: Website enquiry">
+  <p class="field-help">The subject line of the email you receive, so you can spot website enquiries.</p>
+  <p class="field-help"><strong>Important:</strong> set a contact email above (or in Business Details).
+    Until you do, visitors still see a normal “sent” message, but enquiries have nowhere to go and are lost.</p>
+
+  <p id="status" role="status"></p>
+</main>
+<div class="actions">
+  <button class="secondary" id="previewButton" type="button">Preview</button>
+  <button class="primary" id="saveButton" type="button">Save</button>
+</div>
+<script src="core.js?v=33"></script>
+<script>
+'use strict';
+
+var data = null;
+function esc(v) { return AdminCore.esc(v); }
+function getPath(obj, path) {
+  return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, obj);
+}
+function setPath(obj, path, value) {
+  var keys = path.split('.'), last = keys.pop();
+  var target = keys.reduce(function (o, k) { return o[k] = o[k] || {}; }, obj);
+  target[last] = value;
+}
+function status(msg, isError) { AdminCore.status(document.getElementById('status'), msg, isError); }
+function fillBound() {
+  document.querySelectorAll('[data-bind]').forEach(function (el) {
+    var value = getPath(data, el.getAttribute('data-bind'));
+    if (value != null) el.value = value;
+  });
+}
+function collectBound() {
+  var draft = JSON.parse(JSON.stringify(data));
+  document.querySelectorAll('[data-bind]').forEach(function (el) {
+    setPath(draft, el.getAttribute('data-bind'), el.value);
+  });
+  return draft;
+}
+function wireSave(section, pageFile, label) {
+  document.getElementById('previewButton').addEventListener('click', function () {
+    if (data) AdminCore.preview(collect(true), pageFile);
+  });
+  document.getElementById('saveButton').addEventListener('click', function () {
+    if (!data) return;
+    var draft = collect(false);
+    status('Saving…', false);
+    var values = {}; values[section] = draft[section]; values.pages = draft.pages;
+    AdminCore.saveSlice(draft, [section, 'pages'], values, 'Update ' + label + ' from admin')
+      .then(function (merged) {
+        data = merged; fill();
+        status('Saved. Your ' + label + ' page now uses these settings.', false);
+      })
+      .catch(function (err) { status('Save failed: ' + err.message, true); });
+  });
+}
+if (!AdminCore.isUnlocked()) location.href = 'index.html';
+AdminCore.loadData().then(function (loaded) { data = loaded; fill(); })
+  .catch(function (err) { status(err.message, true); });
+
+function collect() { return collectBound(); }
+function fill() {
+  fillBound();
+  /* Old data has no sendMethod: it behaved as mailto, so show mailto
+     selected instead of silently switching the owner to FormSubmit. */
+  if (!data.contact || !data.contact.sendMethod) {
+    document.getElementById('f-sendMethod').value = 'mailto';
+  }
+  AdminCore.mountPageVisibility(data, 'get-in-touch');
+}
+wireSave('contact', 'get-in-touch.html', 'Get in Touch');
+
+</script>
+</body>
+</html>
