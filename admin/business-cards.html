@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Business Cards — Website admin</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="admin.css?v=36">
+<link rel="stylesheet" href="admin.css?v=39">
 <style>
   .tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:14px 0}
   .tpl{border:2px solid #d8dee7;border-radius:12px;background:#fff;padding:8px;cursor:pointer;text-align:left;width:100%}
@@ -59,7 +59,7 @@
     <p class="field-help">Used on the card, in the saved contact, and to build the card link.</p>
 
     <label for="f-slug">Card link name</label>
-    <input type="text" id="f-slug" placeholder="Built for you from business + person">
+    <input type="text" id="f-slug" placeholder="Built for you from first name, e.g. catalin">
     <p class="field-help">This becomes the end of the card's web link. It is fixed once
     the card is first saved, so a link already written to a printed NFC card never
     breaks — changing the displayed name later does not change the link.</p>
@@ -152,8 +152,8 @@
   <button class="secondary" type="button" id="preview-btn" disabled>Preview</button>
   <button class="primary" type="button" id="save-btn" disabled>Save</button>
 </div>
-<script src="core.js?v=36"></script>
-<script src="../cards/templates.js?v=36"></script>
+<script src="core.js?v=39"></script>
+<script src="../cards/templates.js?v=39"></script>
 <script>
 'use strict';
 if (!AdminCore.isUnlocked()) location.href = 'index.html';
@@ -183,7 +183,7 @@ function registry() {
   if (!Array.isArray(data.cards.items)) data.cards.items = [];
   return data.cards.items;
 }
-function cardLink(slug) { return new URL('../cards/' + slug + '/', location.href).href; }
+function cardLink(slug) { return new URL('../' + slug + '/', location.href).href; }
 function blankCard() {
   var d = (data.cards && data.cards.defaults) || {};
   return CardTemplates.defaults({
@@ -432,7 +432,7 @@ function deleteCard(item) {
   var items = registry().filter(function (i) { return i.slug !== item.slug; });
   AdminCore.deleteFile(data, 'cards/' + item.slug + '.json')
     .catch(function () { /* already gone — keep deleting the rest */ })
-    .then(function () { return AdminCore.deleteFile(data, 'cards/' + item.slug + '/index.html'); })
+    .then(function () { return AdminCore.deleteFile(data, item.slug + '/index.html'); })
     .catch(function () { /* preview page already gone */ })
     .then(function () {
       var cards = Object.assign({}, data.cards, { items: items });
@@ -511,7 +511,7 @@ field('save-btn').addEventListener('click', function () {
   AdminCore.saveJsonFile(data, 'cards/' + draft.slug + '.json', draft,
       'Save business card ' + draft.slug + ' from admin')
     .then(function () {
-      return AdminCore.saveTextFile(data, 'cards/' + draft.slug + '/index.html',
+      return AdminCore.saveTextFile(data, draft.slug + '/index.html',
         previewPage, 'Rewrite share preview for ' + draft.slug + ' from admin');
     })
     .then(function () {
