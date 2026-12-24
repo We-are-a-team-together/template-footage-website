@@ -36,7 +36,7 @@
         .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '');
     }
-    var slug = [part(businessName), part(personName)].filter(Boolean).join('-');
+    var slug = part(String(personName||'').trim().split(/\s+/)[0]);
     return slug || 'card';
   }
   function uniqueSlug(slug, taken) {
