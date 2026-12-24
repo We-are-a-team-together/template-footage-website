@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business card</title>
+<meta name="description" content="Digital business card — tap Save to keep the full contact.">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Business card">
+<meta property="og:description" content="Digital business card — tap Save to keep the full contact.">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#e8ebf0;font-family:Arial,Helvetica,sans-serif}
+  #card-status{max-width:430px;margin:18vh auto;padding:24px;text-align:center;color:#1d2733}
+</style>
+</head>
+<body>
+<main id="card-root"><p id="card-status">Loading card…</p></main>
+<script src="cards/templates.js?v=34"></script>
+<script>
+'use strict';
+(function () {
+  var root = document.getElementById('card-root');
+  var params = new URLSearchParams(location.search);
+  var slug = (params.get('c') || '').replace(/[^a-z0-9-]/gi, '');
+  var card = null;
+
+  function fail(message) {
+    root.innerHTML = '<p id="card-status">' + CardTemplates.esc(message) + '</p>';
+  }
+  function setMeta(selector, value) {
+    var el = document.querySelector(selector);
+    if (el && value) el.setAttribute('content', value);
+  }
+  function livingLink() {
+    /* The clean stable link naming company + person. The preview page at
+       cards/<slug>/ carries the baked WhatsApp preview and forwards here. */
+    if (card && card.slug) return new URL('cards/' + card.slug + '/', location.href).href;
+    return location.href;
+  }
+  function show(data) {
+    card = data || {};
+    var title = [card.name, card.role, card.businessName].filter(Boolean).join(' — ');
+    if (title) document.title = title;
+    setMeta('meta[property="og:title"]', title);
+    setMeta('meta[property="og:description"]', card.tagline || card.slogan || card.description || '');
+    var img = card.previewImage || card.logo || card.photo;
+    if (img) {
+      var meta = document.createElement('meta');
+      meta.setAttribute('property', 'og:image');
+      meta.setAttribute('content', new URL(img, location.href).href);
+      document.head.appendChild(meta);
+    }
+    root.innerHTML = CardTemplates.render(card);
+    root.querySelectorAll('[data-card-action]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (btn.getAttribute('data-card-action') === 'save') save();
+        else share();
+      });
+    });
+  }
+  function save() {
+    /* One tap: full contact as a vCard file the phone offers to add. */
+    var vcf = CardTemplates.buildVCard(card);
+    var blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (card.slug || 'contact') + '.vcf';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+  function share() {
+    /* Share the living-card link, never a static image. */
+    var data = {
+      title: [card.name, card.businessName].filter(Boolean).join(' — '),
+      text: [card.name, card.role, card.businessName].filter(Boolean).join(' — '),
+      url: livingLink()
+    };
+    if (navigator.share) {
+      navigator.share(data).catch(function () { /* visitor cancelled */ });
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(data.url).then(function () {
+        window.alert('Card link copied — paste it anywhere to share.');
+      }, function () { window.prompt('Copy this card link:', data.url); });
+    } else {
+      window.prompt('Copy this card link:', data.url);
+    }
+  }
+
+  if (params.get('preview') === '1') {
+    try {
+      var draft = sessionStorage.getItem('wc_card_preview');
+      if (draft) { show(JSON.parse(draft)); return; }
+    } catch (e) { /* fall through to live card */ }
+  }
+  if (!slug) { fail('This card link is missing its card name.'); return; }
+  fetch('cards/' + slug + '.json', {})
+    .then(function (r) {
+      if (!r.ok) throw new Error('not found');
+      return r.json();
+    })
+    .then(show)
+    .catch(function () {
+      fail('Sorry — this card could not be found. It may have been removed, or the link may be mistyped.');
+    });
+})();
+</script>
+</body>
+</html>

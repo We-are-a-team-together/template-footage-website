@@ -1,0 +1,404 @@
+{
+  "business": {
+    "address": "",
+    "branch": "main",
+    "colours": {
+      "accent": "#f2c14e",
+      "bodyText": "#1d2733",
+      "headerBackground": "#14213d",
+      "headerText": "#f2c14e",
+      "pageBackground": "#ffffff"
+    },
+    "companyNumber": "",
+    "email": "",
+    "fonts": {
+      "body": "Arial, Helvetica, sans-serif",
+      "heading": "Georgia, 'Times New Roman', serif"
+    },
+    "logo": "",
+    "mobileHeaderStyle": "banner",
+    "name": "Your Business Name",
+    "phone": "",
+    "repoName": "",
+    "repoOwner": "",
+    "shortName": "Your Business",
+    "tagline": "Your tagline goes here"
+  },
+  "gallery": {
+    "heading": "Gallery",
+    "intro": "Footage of our work.",
+    "font": "Georgia, 'Times New Roman', serif",
+    "headingColour": "#14213d",
+    "textColour": "#1d2733",
+    "headingSize": "2.2rem",
+    "youtubeChannelId": "",
+    "youtubeApiKey": "",
+    "emptyMessage": "Videos will appear here once the YouTube channel is connected in admin.",
+    "loadingMessage": "Loading videos…",
+    "errorMessage": "Videos could not load just now. Please try again later."
+  },
+  "homepage": {
+    "buttons": [
+      "projects",
+      "just-feedback",
+      "gallery",
+      "get-in-touch"
+    ],
+    "overlay": {
+      "colour": "#ffffff",
+      "eyebrow": "Welcome to",
+      "font": "Georgia, 'Times New Roman', serif",
+      "headline": "Your headline goes here",
+      "position": "centre",
+      "size": "2.6rem",
+      "subtext": "One or two sentences about what your business does and who it helps."
+    },
+    "videoFile": "",
+    "videoSource": "youtube",
+    "videoUrl": ""
+  },
+  "meta": {
+    "pack": "D",
+    "template": "Website_creator",
+    "version": 4
+  },
+  "pages": [
+    {
+      "file": "index.html",
+      "id": "home",
+      "label": "Home",
+      "seo": {
+        "description": "Describe your business in one sentence for Google.",
+        "sharePicture": "",
+        "title": "Home | Your Business Name"
+      },
+      "visible": true
+    },
+    {
+      "file": "projects.html",
+      "id": "projects",
+      "label": "Projects",
+      "seo": {
+        "description": "See examples of our recent work.",
+        "sharePicture": "",
+        "title": "Projects | Your Business Name"
+      },
+      "visible": true
+    },
+    {
+      "file": "just-feedback.html",
+      "id": "just-feedback",
+      "label": "Just Feedback",
+      "seo": {
+        "description": "What our customers say about working with us.",
+        "sharePicture": "",
+        "title": "Customer Feedback | Your Business Name"
+      },
+      "visible": true
+    },
+    {
+      "file": "gallery.html",
+      "id": "gallery",
+      "label": "Gallery",
+      "seo": {
+        "description": "Watch videos of our work.",
+        "sharePicture": "",
+        "title": "Gallery | Your Business Name"
+      },
+      "visible": true
+    },
+    {
+      "file": "get-in-touch.html",
+      "id": "get-in-touch",
+      "label": "Get in Touch",
+      "seo": {
+        "description": "Contact us for a quote or to ask a question.",
+        "sharePicture": "",
+        "title": "Contact | Your Business Name"
+      },
+      "visible": true
+    },
+    {
+      "file": "our-craft.html",
+      "id": "our-craft",
+      "label": "Our Craft",
+      "seo": {
+        "description": "The services we offer.",
+        "sharePicture": "",
+        "title": "Services | Your Business Name"
+      },
+      "visible": true
+    },
+    {
+      "file": "behind-the-tools.html",
+      "id": "behind-the-tools",
+      "label": "Behind the Tools",
+      "seo": {
+        "description": "Who we are and how we work.",
+        "sharePicture": "",
+        "title": "About | Your Business Name"
+      },
+      "visible": true
+    },
+    {
+      "file": "accreditations.html",
+      "id": "accreditations",
+      "label": "Accreditations",
+      "seo": {
+        "description": "Our accreditations and certifications.",
+        "sharePicture": "",
+        "title": "Accreditations | Your Business Name"
+      },
+      "visible": true
+    },
+    {
+      "file": "legal.html",
+      "id": "legal",
+      "label": "Just boring small print",
+      "labelLines": [
+        "Just boring",
+        "small print"
+      ],
+      "seo": {
+        "description": "Our terms of service and privacy policy.",
+        "sharePicture": "",
+        "title": "Terms and Privacy | Your Business Name"
+      },
+      "visible": true
+    },
+    {
+      "file": "questions.html",
+      "id": "questions",
+      "label": "Questions People Ask",
+      "seo": {
+        "description": "Answers to common questions.",
+        "sharePicture": "",
+        "title": "Frequently Asked Questions | Your Business Name"
+      },
+      "visible": true
+    },
+    {
+      "file": "areas.html",
+      "id": "areas",
+      "label": "Areas We Cover",
+      "seo": {
+        "description": "The towns and postcodes we cover.",
+        "sharePicture": "",
+        "title": "Areas We Cover | Your Business Name"
+      },
+      "visible": true
+    }
+  ],
+  "projects": {
+    "heading": "Projects",
+    "intro": "Examples of our work, with the story behind each job. Replace these examples with your own projects in admin.",
+    "font": "Georgia, 'Times New Roman', serif",
+    "headingColour": "#14213d",
+    "textColour": "#1d2733",
+    "headingSize": "2.2rem",
+    "emptyMessage": "Projects will appear here soon.",
+    "photoPlaceholder": "Add photos for this project in admin",
+    "items": [
+      {
+        "title": "Example Project One",
+        "story": "Tell the full story here: what the job looked like before you started, how you planned the finish, what you did step by step, and how it turned out. Timing can go inside this story if you want it.\n\nReplace this example with a real project in admin, and add its photos — visitors swipe left and right to see them one at a time.",
+        "photos": []
+      },
+      {
+        "title": "Example Project Two",
+        "story": "Another example project. Each project gets its own photos and its own story, in the order you choose in admin.",
+        "photos": []
+      }
+    ]
+  },
+  "feedback": {
+    "heading": "Just Feedback",
+    "intro": "What customers say about working with us. Replace these examples with real feedback in admin.",
+    "font": "Georgia, 'Times New Roman', serif",
+    "headingColour": "#14213d",
+    "textColour": "#1d2733",
+    "headingSize": "2.2rem",
+    "emptyMessage": "Feedback will appear here soon.",
+    "items": [
+      {
+        "words": "Example feedback: the team turned up when they said they would, kept the site tidy, and the finish was exactly what was promised.",
+        "name": "Example Customer",
+        "business": "Example Business",
+        "logo": ""
+      },
+      {
+        "words": "Example feedback: clear communication from start to finish and a result we are proud to show people.",
+        "name": "Another Example Customer",
+        "business": "",
+        "logo": ""
+      }
+    ]
+  },
+  "contact": {
+    "heading": "Get in Touch",
+    "intro": "Tell us about your project, or about yourself if you would like to work with us.",
+    "font": "Georgia, 'Times New Roman', serif",
+    "headingColour": "#14213d",
+    "textColour": "#1d2733",
+    "headingSize": "2.2rem",
+    "projectButton": "Project & Tender Enquiry",
+    "careersButton": "Careers & Subcontractors",
+    "projectEmail": "",
+    "careersEmail": "",
+    "nameLabel": "Your name",
+    "emailLabel": "Your email",
+    "phoneLabel": "Your phone number (optional)",
+    "positionLabel": "Position / Trade Role",
+    "messageLabel": "Your message",
+    "projectMessagePlaceholder": "Tell us about the project: where it is, what needs doing, and when.",
+    "careersMessagePlaceholder": "Tell us about your experience and when you are available.",
+    "sendButton": "Send enquiry",
+    "noEmailMessage": "Please add a contact email in admin so this form can send.",
+    "subjectPrefix": "Website enquiry"
+  },
+  "craft": {
+    "heading": "Our Craft",
+    "intro": "What we do, done properly. Replace these examples with your own services in admin.",
+    "font": "Georgia, 'Times New Roman', serif",
+    "headingColour": "#14213d",
+    "textColour": "#1d2733",
+    "headingSize": "2.2rem",
+    "emptyMessage": "Our services will be listed here soon. Get in touch and tell us what you need.",
+    "items": [
+      {
+        "title": "Example service one",
+        "description": "Describe this service in plain words: what it includes, who it is for, and what a good finished result looks like. Replace this example in admin.",
+        "image": ""
+      },
+      {
+        "title": "Example service two",
+        "description": "Another service you offer. Keep it honest and specific — visitors trust clear words more than big promises.",
+        "image": ""
+      },
+      {
+        "title": "Example service three",
+        "description": "Add a photo to a service in admin if you have one. If you do not, no empty box will show here.",
+        "image": ""
+      }
+    ]
+  },
+  "about": {
+    "heading": "Behind the Tools",
+    "intro": "The people behind the work, and how we like to do a job.",
+    "font": "Georgia, 'Times New Roman', serif",
+    "headingColour": "#14213d",
+    "textColour": "#1d2733",
+    "headingSize": "2.2rem",
+    "story": "Tell your story here: how the business started, what you have learned along the way, and how you treat customers and their property.\n\nReplace this example wording in admin with your own. Honest, plain words work best — visitors are deciding whether they trust you in their home or on their site.",
+    "photo": "",
+    "photoAlt": "",
+    "teamHeading": "Meet the team",
+    "emptyMessage": "More about us will appear here soon.",
+    "team": [
+      {
+        "name": "Example Person",
+        "role": "Owner",
+        "bio": "One or two sentences about this person: their experience and what they look after. Replace or delete this example in admin.",
+        "photo": ""
+      },
+      {
+        "name": "Another Example Person",
+        "role": "Team member",
+        "bio": "Add a photo if you like. No photo means no blank box — the words simply sit on their own.",
+        "photo": ""
+      }
+    ]
+  },
+  "accreditations": {
+    "heading": "Accreditations",
+    "intro": "Our accreditations and certifications, so you can check them for yourself.",
+    "font": "Georgia, 'Times New Roman', serif",
+    "headingColour": "#14213d",
+    "textColour": "#1d2733",
+    "headingSize": "2.2rem",
+    "emptyMessage": "Accreditations will be listed here soon. If there is nothing to show yet, hide this page in the SEO admin card instead of leaving it empty.",
+    "items": []
+  },
+  "legal": {
+    "heading": "Terms and Privacy",
+    "intro": "The boring small print — written plainly, so you know where you stand.",
+    "font": "Georgia, 'Times New Roman', serif",
+    "headingColour": "#14213d",
+    "textColour": "#1d2733",
+    "headingSize": "2.2rem",
+    "termsHeading": "Terms of Service",
+    "termsText": "Replace this example wording in admin with your own terms, or paste in the terms your business already uses.\n\n1. Quotes and work agreed\nSay here how quotes work, how long a quote stays valid, and what counts as the work being agreed.\n\n2. Payment\nSay here when payment is due, how it can be paid, and what happens if payment is late.\n\n3. Changes and cancellations\nSay here what happens if the job changes after it starts, or if either side needs to cancel or move dates.\n\n4. Guarantees\nSay here what you guarantee about your work, and for how long.",
+    "privacyHeading": "Privacy Policy",
+    "privacyText": "Replace this example wording in admin with your own privacy policy, or paste in the one your business already uses.\n\nWhat we collect\nSay here what details you collect (for example name, phone number and email when someone contacts you) and why you need them.\n\nHow we use it\nSay here that details are used to reply, quote and do the work — and whether you ever send marketing.\n\nWho we share it with\nSay here if details are ever shared, and with whom. If you never sell details, say so plainly.\n\nYour rights\nSay here how someone can ask to see, correct or delete the details you hold about them, and who to contact."
+  },
+  "questions": {
+    "heading": "Questions People Ask",
+    "intro": "Straight answers to the questions customers ask us most. Replace these examples with your own in admin.",
+    "font": "Georgia, 'Times New Roman', serif",
+    "headingColour": "#14213d",
+    "textColour": "#1d2733",
+    "headingSize": "2.2rem",
+    "emptyMessage": "Answers to common questions will appear here soon. In the meantime, get in touch and ask us directly.",
+    "items": [
+      {
+        "question": "Do you give free quotes?",
+        "answer": "Replace this with your own answer. For example: yes, quotes are free and there is no obligation — tell us about the job and we will come back with a clear price."
+      },
+      {
+        "question": "Are you insured?",
+        "answer": "Replace this with your own answer about your insurance, in plain words a customer can understand."
+      },
+      {
+        "question": "How long will the work take?",
+        "answer": "Replace this with your own answer. For example: it depends on the job, so we agree a timescale before we start and tell you straight away if anything changes."
+      }
+    ]
+  },
+  "areas": {
+    "heading": "Areas We Cover",
+    "intro": "The towns and postcodes we work in. Replace these examples with your own areas in admin — it helps local customers find you on Google.",
+    "font": "Georgia, 'Times New Roman', serif",
+    "headingColour": "#14213d",
+    "textColour": "#1d2733",
+    "headingSize": "2.2rem",
+    "emptyMessage": "Our coverage areas will be listed here soon. Not sure if we cover your area? Get in touch and ask.",
+    "items": [
+      {
+        "name": "Example Town",
+        "postcode": "EX1"
+      },
+      {
+        "name": "Another Example Town",
+        "postcode": "EX2"
+      },
+      {
+        "name": "Example Village",
+        "postcode": "EX3"
+      }
+    ]
+  },
+  "seo": {
+    "siteDomain": ""
+  },
+  "cards": {
+    "defaults": {
+      "template": 1,
+      "colours": {
+        "background": "#14213d",
+        "text": "#ffffff",
+        "accent": "#f2c14e",
+        "panel": "#ffffff",
+        "panelText": "#1d2733"
+      },
+      "fonts": {
+        "heading": "Georgia, 'Times New Roman', serif",
+        "body": "Arial, Helvetica, sans-serif"
+      },
+      "sizes": {
+        "name": 1.9,
+        "body": 1
+      }
+    },
+    "items": []
+  }
+}

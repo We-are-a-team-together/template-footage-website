@@ -1,0 +1,116 @@
+/* Shared inner-page styles. Colours/fonts arrive as CSS variables from
+   data.json via core.js — branding is never hard-coded per business. */
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--body-font,Arial,sans-serif);background:var(--page-bg,#fff);color:var(--body-text,#1d2733)}
+header.site-header{background:var(--header-bg,#14213d);color:var(--header-text,#f2c14e);display:flex;align-items:center;gap:14px;padding:8px 16px;min-height:56px;position:relative;z-index:20}
+.logo-circle{width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}
+.logo-circle img{max-width:100%;max-height:100%;object-fit:contain}
+.logo-rect{max-height:52px;max-width:70vw;object-fit:contain;display:none}
+.business-name{font-family:var(--heading-font,Georgia,serif);font-size:1.35rem;font-weight:700}
+.menu-button{margin-left:auto;background:transparent;color:inherit;border:1px solid currentColor;border-radius:8px;padding:8px 14px;font-size:1rem;cursor:pointer}
+nav.site-menu{display:none;position:absolute;top:100%;right:0;background:var(--header-bg,#14213d);min-width:240px;padding:8px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+nav.site-menu.open{display:block}
+nav.site-menu a{display:block;color:var(--header-text,#f2c14e);text-decoration:none;padding:11px 18px;line-height:1.25}
+nav.site-menu a:hover{text-decoration:underline}
+main.page{max-width:980px;margin:0 auto;padding:28px 18px 48px}
+.page-heading{margin:0 0 10px;line-height:1.15}
+.page-intro{margin:0 0 28px;font-size:1.05rem;line-height:1.55;max-width:720px}
+.empty-message{padding:28px;border:1px dashed #b9c3d0;border-radius:14px;text-align:center}
+/* Projects */
+.project{margin:0 0 44px}
+.project h2{margin:18px 0 8px}
+.project-story{line-height:1.65;white-space:pre-line;max-width:760px}
+.carousel{position:relative}
+.carousel-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:16px;scrollbar-width:none}
+.carousel-track::-webkit-scrollbar{display:none}
+.carousel-track figure{margin:0;flex:0 0 100%;scroll-snap-align:start}
+.carousel-track img{width:100%;height:min(62vh,520px);object-fit:cover;display:block;background:#e8edf3}
+.photo-placeholder{height:min(46vh,380px);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;border-radius:16px;background:linear-gradient(160deg,#24365e,#0e1830);color:#fff}
+.carousel-btn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.4rem;cursor:pointer;z-index:2}
+.carousel-btn.prev{left:10px}.carousel-btn.next{right:10px}
+.carousel-count{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:3px 11px;font-size:.85rem}
+/* Just Feedback */
+.feedback-list{display:grid;gap:18px}
+.feedback-entry{border:1px solid #d8dee7;border-radius:16px;padding:24px}
+.feedback-entry img.business-logo{max-height:64px;max-width:240px;object-fit:contain;display:block;margin-bottom:14px}
+.feedback-words{font-size:1.15rem;line-height:1.6;margin:0 0 14px}
+.feedback-who{margin:0;font-weight:700}
+.feedback-business{margin:2px 0 0;opacity:.75}
+/* Gallery */
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:22px;justify-items:center}
+.video-card{border:0;padding:0;background:none;cursor:pointer;text-align:left;color:inherit;font:inherit;width:min(100%,420px)}
+.video-thumb{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:9/16;max-height:78vh;width:min(100%,calc(78vh * 9 / 16));margin:0 auto;background:#0e1830;display:block}
+.video-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.video-thumb iframe{width:100%;height:100%;border:0;display:block;transform:scale(1.22);transform-origin:center}
+.play-badge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.play-badge span{width:62px;height:62px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5rem;padding-left:5px}
+.video-title{margin:10px 2px 0;font-weight:700;line-height:1.4}
+/* Get in Touch */
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 24px}
+.mode-switch button{padding:15px 10px;border-radius:12px;border:2px solid var(--header-bg,#14213d);background:transparent;color:inherit;font-size:1rem;font-weight:700;cursor:pointer}
+.mode-switch button.active{background:var(--header-bg,#14213d);color:var(--header-text,#f2c14e)}
+form.contact-form{display:grid;gap:6px;max-width:640px}
+form.contact-form label{font-weight:700;margin-top:12px}
+form.contact-form input,form.contact-form textarea{width:100%;padding:12px;border:1px solid #b9c3d0;border-radius:10px;font-size:1rem;font-family:inherit;background:#fff;color:#1d2733}
+form.contact-form button[type=submit]{margin-top:20px;padding:15px;border:0;border-radius:12px;background:var(--header-bg,#14213d);color:var(--header-text,#f2c14e);font-size:1.05rem;font-weight:700;cursor:pointer}
+.form-note{line-height:1.5}
+/* Our Craft / Behind the Tools / Accreditations cards */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.info-card{border:1px solid #d8dee7;border-radius:16px;padding:22px}
+.info-card h2,.info-card h3{margin:0 0 8px;line-height:1.3}
+.info-card p{margin:0 0 8px;line-height:1.6}
+.info-card-img{width:100%;height:180px;object-fit:cover;border-radius:12px;display:block;margin-bottom:14px;background:#e8edf3}
+.person-photo{width:110px;height:110px;object-fit:cover;border-radius:50%;display:block;margin-bottom:12px;background:#e8edf3}
+.person-role{font-weight:700;opacity:.75}
+.accreditation-logo{max-height:72px;max-width:230px;object-fit:contain;display:block;margin-bottom:12px}
+.detail-line{font-weight:700}
+/* Behind the Tools story / Legal text */
+.about-photo{width:100%;max-height:460px;object-fit:cover;border-radius:16px;display:block;margin-bottom:24px;background:#e8edf3}
+.story-text{line-height:1.7;white-space:pre-line;max-width:760px;margin-bottom:8px}
+.section-heading{margin:36px 0 14px;line-height:1.25}
+.legal-text{line-height:1.7;max-width:760px}
+.legal-text p{margin:0 0 14px}
+/* Questions People Ask */
+.faq-entry{border-bottom:1px solid #d8dee7;padding:18px 0}
+.faq-entry h2{margin:0 0 8px;font-size:1.2rem;line-height:1.35}
+.faq-entry p{margin:0;line-height:1.65;max-width:760px}
+/* Areas We Cover */
+.areas-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.areas-list li{border:1px solid #d8dee7;border-radius:12px;padding:14px 16px;font-weight:700}
+/* Footer: inner pages only, never the homepage (plan item 12) */
+footer.site-footer{background:var(--header-bg,#14213d);color:var(--header-text,#f2c14e);padding:36px 18px 20px;margin-top:20px}
+.footer-inner{max-width:1100px;margin:0 auto;display:grid;gap:28px;line-height:1.6}
+@media(min-width:760px){.footer-inner{grid-template-columns:1.4fr 1fr 1.2fr}}
+.footer-col{display:grid;gap:8px;align-content:start}
+.footer-col a{color:inherit;text-decoration:none;opacity:.92}
+.footer-col a:hover{text-decoration:underline;opacity:1}
+.footer-name{font-family:var(--heading-font,Georgia,serif);font-size:1.25rem;font-weight:700}
+.footer-heading{font-weight:700;margin-bottom:4px}
+.footer-legal{max-width:1100px;margin:28px auto 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.18);font-size:.9rem;opacity:.85}
+.share-button{justify-self:start;margin-top:10px;background:transparent;color:inherit;border:1px solid currentColor;border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer}
+.share-fallback{display:flex;flex-wrap:wrap;gap:10px}
+.share-fallback button{background:transparent;color:inherit;border:1px solid currentColor;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer}
+@media (max-width:700px){
+  body.mobile-logo header.site-header{padding:4px 10px}
+  body.mobile-logo .logo-circle,body.mobile-logo .business-name{display:none}
+  body.mobile-logo .logo-rect{display:block}
+  .business-name{font-size:1.1rem}
+  .mode-switch{grid-template-columns:1fr}
+}
+
+/* Fix 19 Behind the Tools: slices, lead, stat band, why cards */
+.about-slices{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin:6px 0 26px}
+.about-slices img{width:100%;height:220px;object-fit:cover;display:block}
+.about-slices img:first-child{border-radius:14px 0 0 14px}
+.about-slices img:last-child{border-radius:0 14px 14px 0}
+@media(max-width:640px){.about-slices img{height:150px}}
+.story-lead{font-size:1.18rem;line-height:1.65;max-width:760px;border-left:4px solid var(--header-text,#f2c14e);padding-left:16px}
+.stat-band{background:var(--header-bg,#14213d);color:var(--header-text,#f2c14e);font-family:var(--heading-font,Georgia,serif);font-size:1.35rem;font-weight:700;text-align:center;padding:22px 16px;border-radius:14px;margin:24px 0}
+.why-grid{display:grid;gap:12px;margin:6px 0 10px}
+@media(min-width:760px){.why-grid{grid-template-columns:1fr 1fr}}
+.why-card{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #e3e8ef;border-radius:14px;padding:16px;line-height:1.5;box-shadow:0 2px 10px rgba(20,33,61,.06)}
+.why-tick{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--header-bg,#14213d);color:var(--header-text,#f2c14e);display:flex;align-items:center;justify-content:center;font-weight:700}
+
+.stat-gold{background:var(--header-text,#f2c14e);color:var(--header-bg,#14213d)}
+.stat-light{background:#eef2f7;color:var(--header-bg,#14213d)}
+.why-plain{line-height:1.7;max-width:760px}
