@@ -109,7 +109,7 @@
     set('meta[name="description"]', page.seo.description);
     set('meta[property="og:title"]', page.seo.title);
     set('meta[property="og:description"]', page.seo.description);
-    var img = page.seo.sharePicture || (data.business && (data.business.logoDesktop || data.business.logo)) || '';
+    var img = page.seo.sharePicture || (data.business && (data.business.favicon || data.business.logoDesktop || data.business.logo)) || '';
     if (img && !/^https?:/i.test(img)) img = location.origin + location.pathname.replace(/[^/]*$/, '') + img;
     set('meta[property="og:image"]', img);
     set('meta[name="twitter:image"]', img);
