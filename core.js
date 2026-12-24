@@ -316,8 +316,7 @@
       } else {
         media = '<div class="photo-placeholder">' + esc(section.photoPlaceholder || '') + '</div>';
       }
-      return '<article class="project">' + media +
-        '<h2>' + esc(item.title || '') + '</h2>' +
+      return '<article class="project"><h2>' + esc(item.title || '') + '</h2>' + media +
         '<div class="project-story">' + esc(item.story || '') + '</div></article>';
     }).join('');
     wrap.querySelectorAll('.carousel-btn').forEach(function (btn) {
@@ -576,7 +575,7 @@
     var wrap = document.getElementById('pageContent');
     if (!wrap) return;
     var items = section.items || [];
-    if (!items.length) { wrap.innerHTML = emptyBox(section); return; }
+    if (!items.length) { wrap.innerHTML = section.emptyMessage ? emptyBox(section) : ''; return; }
     wrap.innerHTML = '<div class="card-grid">' + items.map(function (item) {
       return '<article class="info-card">' +
         (item.image ? '<img class="info-card-img" src="' + esc(item.image) + '" alt="' + esc(item.title || '') + '" loading="lazy">' : '') +
@@ -656,7 +655,7 @@
     var wrap = document.getElementById('pageContent');
     if (!wrap) return;
     var items = section.items || [];
-    if (!items.length) { wrap.innerHTML = emptyBox(section); return; }
+    if (!items.length) { wrap.innerHTML = section.emptyMessage ? emptyBox(section) : ''; return; }
     wrap.innerHTML = '<div class="card-grid">' + items.map(function (item) {
       return '<article class="info-card">' +
         (item.logo ? '<img class="accreditation-logo" src="' + esc(item.logo) + '" alt="' + esc(item.name || '') + '" loading="lazy">' : '') +
@@ -692,7 +691,7 @@
     var wrap = document.getElementById('pageContent');
     if (!wrap) return;
     var items = section.items || [];
-    if (!items.length) { wrap.innerHTML = emptyBox(section); return; }
+    if (!items.length) { wrap.innerHTML = section.emptyMessage ? emptyBox(section) : ''; return; }
     wrap.innerHTML = items.map(function (item) {
       return '<article class="faq-entry">' +
         (item.question ? '<h2>' + esc(item.question) + '</h2>' : '') +
@@ -707,7 +706,7 @@
     var wrap = document.getElementById('pageContent');
     if (!wrap) return;
     var items = section.items || [];
-    if (!items.length) { wrap.innerHTML = emptyBox(section); return; }
+    if (!items.length) { wrap.innerHTML = section.emptyMessage ? emptyBox(section) : ''; return; }
     wrap.innerHTML = '<ul class="areas-list">' + items.map(function (item) {
       var label = [item.name, item.postcode].filter(function (v) { return v; }).join(' — ');
       return label ? '<li>' + esc(label) + '</li>' : '';
