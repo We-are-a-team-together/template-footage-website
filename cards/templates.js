@@ -154,15 +154,14 @@
       : '';
   }
   function linkPills(c, dark) {
+    var glyphs={linkedin:'in',facebook:'f',instagram:'◎',whatsapp:'✆',youtube:'▶',tiktok:'♪',x:'𝕏',twitter:'𝕏',website:'◎',reviews:'★',google:'G'};
     var pills = c.links.filter(function (l) { return l && safeUrl(l.url); }).map(function (l) {
-      return '<a href="' + esc(safeUrl(l.url)) + '" target="_blank" rel="noopener" style="display:inline-block;' +
-        'padding:8px 16px;border-radius:999px;text-decoration:none;font-size:.92rem;border:1px solid ' +
-        esc(c.colours.accent) + ';color:' + esc(dark ? c.colours.panelText : c.colours.text) + '">' +
-        esc(l.label || 'Link') + '</a>';
+      var key=String(l.platform||l.label||'').toLowerCase().replace(/[^a-z]/g,'');
+      var g=glyphs[key];
+      if(g) return '<a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener" aria-label="'+esc(l.label||key)+'" title="'+esc(l.label||key)+'" style="width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700;font-size:1.05rem;border:2px solid '+esc(c.colours.accent)+';color:'+esc(c.colours.accent)+'">'+g+'</a>';
+      return '<a href="' + esc(safeUrl(l.url)) + '" target="_blank" rel="noopener" style="display:inline-block;padding:8px 16px;border-radius:999px;text-decoration:none;font-size:.92rem;border:1px solid ' + esc(c.colours.accent) + ';color:' + esc(dark ? c.colours.panelText : c.colours.text) + '">' + esc(l.label || 'Link') + '</a>';
     });
-    return pills.length
-      ? '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 4px">' + pills.join('') + '</div>'
-      : '';
+    return pills.length ? '<div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;align-items:center;margin:6px 0 4px">' + pills.join('') + '</div>' : '';
   }
   function nameBlock(c, align, colour) {
     var col = colour || c.colours.text;
@@ -184,7 +183,7 @@
   function buttons(c) {
     var base = 'flex:1;padding:15px 10px;border-radius:12px;font-size:1.05rem;font-weight:700;cursor:pointer;' +
       'font-family:' + esc(c.fonts.body) + ';border:2px solid ' + esc(c.colours.accent) + ';';
-    return '<div style="display:flex;gap:12px;margin-top:20px">' +
+    return '<div style="position:sticky;bottom:12px;z-index:5;display:flex;gap:12px;margin-top:20px;background:'+esc(c.colours.background)+';padding:10px;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.35)">' +
       '<button type="button" data-card-action="save" style="' + base + 'background:' + esc(c.colours.accent) +
       ';color:' + esc(c.colours.background) + '">Save</button>' +
       '<button type="button" data-card-action="share" style="' + base + 'background:transparent;color:' +
@@ -258,7 +257,7 @@
         return shell(c, pad('<div style="border:2px solid ' + esc(A) + ';outline:1px solid ' + esc(A) +
           ';outline-offset:6px;padding:28px 22px">' +
           '<div style="position:relative;margin-bottom:38px">' +
-          photoHtml(c, 'width:100%;height:270px;border-radius:18px;margin:0;') +
+          photoHtml(c, 'width:84%;aspect-ratio:210/297;max-height:430px;border-radius:18px;margin:0 auto;') +
           (logoHtml(c,'position:absolute;right:14px;bottom:-30px;width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid '+esc(A)+';background:#fff;')||'') +
           '</div>' +
           nameBlock(c, 'center') + iconRow(c) + linkPills(c) + buttons(c) + '</div>'));
