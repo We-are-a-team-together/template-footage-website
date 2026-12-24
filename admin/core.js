@@ -298,6 +298,27 @@ window.AdminCore = (function () {
   function saveJsonFile(data, path, value, message) {
     return saveTextFile(data, path, JSON.stringify(value, null, 2) + '\n', message);
   }
+
+  function writeShareTags(data) {
+    var b=data.business||{}; var img=b.favicon||b.logoDesktop||b.logo||'';
+    var root=location.href.replace(/\/admin\/.*$/,'/');
+    var url=img ? new URL(img,root).href : '';
+    var files=(data.pages||[]).map(function(p){return p.file;});
+    var chain=Promise.resolve();
+    files.forEach(function(file){
+      chain=chain.then(function(){
+        return fetch('../'+file+'?t='+Date.now()).then(function(r){return r.text();}).then(function(html){
+          html=html.replace(/<meta property="og:image"[^>]*>/,'<meta property="og:image" content="'+url+'">');
+          html=html.replace(/<meta name="twitter:image"[^>]*>/,'');
+          html=html.replace(/<link rel="icon"[^>]*>/,'');
+          html=html.replace(/<link rel="apple-touch-icon"[^>]*>/,'');
+          if(url) html=html.replace('</head>','<meta name="twitter:image" content="'+url+'"><link rel="icon" href="'+url+'"><link rel="apple-touch-icon" href="'+url+'"></head>');
+          return saveTextFile(data,file,html,'Update share logo tags from admin');
+        });
+      });
+    });
+    return chain;
+  }
   function saveSitemap(data) {
     return saveTextFile(data, 'sitemap.xml', buildSitemap(data),
       'Create SEO sitemap from admin');
@@ -356,7 +377,7 @@ window.AdminCore = (function () {
     uploadImage: uploadImage, uploadVideo: uploadVideo,
     deleteFile: deleteFile, preview: preview,
     buildSitemap: buildSitemap, saveSitemap: saveSitemap,
-    saveTextFile: saveTextFile, saveJsonFile: saveJsonFile,
+    saveTextFile: saveTextFile, saveJsonFile: saveJsonFile, writeShareTags: writeShareTags,
     normaliseDomain: normaliseDomain,
     mountPageVisibility: mountPageVisibility,
     status: status

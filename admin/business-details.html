@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Business Details — Website admin</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="admin.css?v=33">
+<link rel="stylesheet" href="admin.css?v=38">
 </head>
 <body>
 <main>
@@ -40,6 +40,10 @@
   <label for="f-logoDesktopFile">Laptop logo picture (circular)</label>
   <input type="file" id="f-logoDesktopFile" accept="image/*">
   <img class="logo-preview" id="logoDesktopPreview" alt="Your current laptop logo">
+  <label for="f-faviconFile">Share / browser-tab logo (favicon)</label>
+  <p class="field-help">Square logo shown when a page is shared and in the browser tab. Empty = laptop logo is used. Saving writes it into every page.</p>
+  <input type="file" id="f-faviconFile" accept="image/*">
+  <img class="logo-preview" id="faviconPreview" alt="Your current share logo">
   <p class="field-help">Shown in the round circle on laptop screens. Leave empty
   and the phone logo is used there too. Uploading happens straight away, before Save.</p>
 
@@ -128,7 +132,7 @@
   <button class="secondary" id="previewButton" type="button">Preview</button>
   <button class="primary" id="saveButton" type="button">Save</button>
 </div>
-<script src="core.js?v=33"></script>
+<script src="core.js?v=38"></script>
 <script>
 'use strict';
 var data = null;
@@ -151,6 +155,7 @@ function fill() {
   var dpreview = document.getElementById('logoDesktopPreview');
   dpreview.src = data.business.logoDesktop || '';
   dpreview.style.display = data.business.logoDesktop ? 'block' : 'none';
+  var fpreview=document.getElementById('faviconPreview'); fpreview.src=data.business.favicon||''; fpreview.style.display=data.business.favicon?'block':'none';
 }
 function collect() {
   var draft = JSON.parse(JSON.stringify(data));
@@ -159,6 +164,7 @@ function collect() {
   });
   draft.business.logo = data.business.logo || '';
   draft.business.logoDesktop = data.business.logoDesktop || '';
+  draft.business.favicon = data.business.favicon || '';
   return draft;
 }
 if (!AdminCore.isUnlocked()) location.href = 'index.html';
@@ -190,6 +196,7 @@ document.getElementById('f-logoDesktopFile').addEventListener('change', function
     AdminCore.status(statusEl, 'Laptop logo upload failed: ' + err.message, true);
   });
 });
+document.getElementById('f-faviconFile').addEventListener('change', function(event){var file=event.target.files[0];if(!file||!data)return;var statusEl=document.getElementById('status');AdminCore.status(statusEl,'Uploading share logo…',false);AdminCore.uploadImage(collect(),file,data.business.favicon).then(function(path){data.business.favicon=path;fill();AdminCore.status(statusEl,'Share logo uploaded. Press Save to publish it into every page.',false);}).catch(function(err){AdminCore.status(statusEl,'Share logo upload failed: '+err.message,true);});});
 document.getElementById('previewButton').addEventListener('click', function () {
   if (data) AdminCore.preview(collect());
 });
@@ -200,8 +207,7 @@ document.getElementById('saveButton').addEventListener('click', function () {
   AdminCore.status(statusEl, 'Saving…', false);
   AdminCore.saveSlice(draft, ['business'], { business: draft.business },
     'Update Business Details from admin')
-    .then(function (merged) {
-      data = merged; fill();
+    .then(function (merged) { data=merged; return AdminCore.writeShareTags(merged); }).then(function(){ fill();
       AdminCore.status(statusEl, 'Saved. Your website now uses these business details.', false);
     })
     .catch(function (err) {
